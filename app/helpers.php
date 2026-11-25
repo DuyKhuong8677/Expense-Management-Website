@@ -139,3 +139,28 @@ function notification_count(): int
     }
     return $count;
 }
+
+/** Tổng số tin nhắn chưa đọc của người đang đăng nhập (số đỏ cạnh mục Tin nhắn) */
+function chat_unread_count(): int
+{
+    static $count = null;
+    if ($count === null) {
+        $userId = \App\Core\Auth::id();
+        $count = $userId === null ? 0 : \App\Models\Chat::unreadTotal($userId);
+    }
+    return $count;
+}
+
+/**
+ * Địa chỉ đầy đủ (có http://tên-miền) của một trang trong website, dùng cho địa chỉ chuyển hướng OAuth.
+ * Đặt 'app.url' trong config (chỉ phần tên miền, ví dụ https://lumi.example.com) nếu website nằm sau proxy.
+ */
+function absolute_url(string $path = ''): string
+{
+    $origin = rtrim((string)config('app.url', ''), '/');
+    if ($origin === '') {
+        $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+        $origin = ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+    }
+    return $origin . url($path);
+}

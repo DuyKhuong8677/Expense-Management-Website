@@ -95,6 +95,12 @@ $noindex = true;
                         <i class="ph ph-users-three" aria-hidden="true"></i>
                         <span class="nav-label">Bạn bè</span>
                     </a>
+                    <a class="nav-link<?= active('tin-nhan') ?>" href="<?= url('tin-nhan') ?>" data-tooltip="Tin nhắn">
+                        <i class="ph ph-chat-circle-dots" aria-hidden="true"></i>
+                        <span class="nav-label">Tin nhắn</span>
+                        <?php $chatUnread = chat_unread_count(); ?>
+                        <span class="chat-nav-badge" aria-label="Tin chưa đọc"<?= $chatUnread > 0 ? '' : ' hidden' ?>><?= $chatUnread > 99 ? '99+' : $chatUnread ?></span>
+                    </a>
                 </nav>
             </div>
 
@@ -221,6 +227,7 @@ $noindex = true;
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" defer></script>
 <?php endif; ?>
 <script src="<?= asset('js/app.js') ?>" defer></script>
+<script src="<?= asset('js/chat-badge.js') ?>" defer></script>
 <script src="<?= asset('js/motion.js') ?>" defer></script>
 <script src="<?= asset('js/lumi.js') ?>" defer></script>
 <?php foreach ($scripts ?? [] as $script): ?>

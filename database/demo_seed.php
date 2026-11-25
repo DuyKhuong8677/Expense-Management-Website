@@ -19,6 +19,7 @@ $_SERVER['REQUEST_URI'] = '/';
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 use App\Core\Database;
+use App\Models\Chat;
 use App\Models\Trip;
 use App\Models\User;
 
@@ -151,5 +152,18 @@ $vungtau = Trip::create(
 );
 Trip::addMember($vungtau, $userId, 'invited', $friendIds['mai']);
 
+// ---- Tin nhắn: chat đôi An - Bình (An còn 1 tin chưa đọc) và nhóm "Hội đi Đà Lạt" ----
+$direct = Chat::startDirect($userId, $friendIds['binh']);
+Chat::send($direct, $friendIds['binh'], 'Chiều nay đi cà phê không An?');
+Chat::send($direct, $userId, 'Ok, 4 giờ nhé!');
+Chat::send($direct, $friendIds['binh'], "Nhớ mang laptop, mình làm bài nhóm luôn.\nTối còn đi ăn lẩu nữa.");
+
+$group = Chat::createGroup($userId, 'Hội đi Đà Lạt', [$friendIds['binh'], $friendIds['chi'], $friendIds['dung']]);
+Chat::send($group, $friendIds['chi'], 'Mọi người nhớ góp quỹ nha!');
+Chat::send($group, $userId, 'Mình ghi hết trong mục Chuyến đi rồi, mọi người xem nhé.');
+Chat::send($group, $friendIds['dung'], 'Cho mình xin lại bảng chia tiền với!');
+Chat::markRead($group, $userId);
+
 echo "Đã tạo tài khoản demo: $email / Demo@123 với " . count($rows) . " giao dịch.\n";
+echo "Đã tạo 2 cuộc trò chuyện (chat đôi An - Bình, nhóm Hội đi Đà Lạt).\n";
 echo "Đã tạo 4 bạn demo (binh, chi, dung, mai @chitieu.local / Demo@123), 2 chuyến đi và 1 lời mời kết bạn.\n";

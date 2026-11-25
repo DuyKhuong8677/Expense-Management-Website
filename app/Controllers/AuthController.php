@@ -43,8 +43,9 @@ class AuthController extends Controller
         }
 
         // Không nói rõ sai email hay sai mật khẩu, để kẻ gian không dò được email nào tồn tại
-        if (!$user || !password_verify($_POST['password'], $user['password_hash'])) {
-            $message = 'Email hoặc mật khẩu không đúng.';
+        // Tài khoản tạo bằng Google/Facebook chưa có mật khẩu (password_hash NULL) nên không thể đăng nhập bằng mật khẩu
+        if (!$user || !User::hasPassword($user) || !password_verify($_POST['password'], $user['password_hash'])) {
+            $message = 'Email hoặc mật khẩu không đúng. Nếu bạn đăng ký bằng Google hoặc Facebook, hãy dùng nút đăng nhập nhanh bên dưới.';
             if ($user) {
                 $left = User::recordFailedLogin($user);
                 $message = $left === 0

@@ -40,6 +40,7 @@
 <link href="<?= asset('css/app.css') ?>" rel="stylesheet">
 <link href="<?= asset('css/identity.css') ?>" rel="stylesheet">
 <link href="<?= asset('css/lumi.css') ?>" rel="stylesheet">
+<link href="<?= asset('css/chat.css') ?>" rel="stylesheet">
 
 <script>
     window.APP = {

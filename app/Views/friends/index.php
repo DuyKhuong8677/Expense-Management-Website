@@ -53,6 +53,13 @@ $emailError = $oldForm === 'friend' ? error_for('email') : '';
                                     <div class="fw-semibold text-truncate"><?= e($f['full_name']) ?></div>
                                     <div class="small text-muted text-truncate"><?= e($f['email']) ?></div>
                                 </div>
+                                <form method="post" action="<?= url('tin-nhan/bat-dau') ?>">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="friend_id" value="<?= (int)$f['id'] ?>">
+                                    <button class="btn btn-sm btn-outline-primary" type="submit" aria-label="Nhắn tin cho <?= e($f['full_name']) ?>" title="Nhắn tin">
+                                        <i class="ph ph-chat-circle-dots" aria-hidden="true"></i> <span class="d-none d-sm-inline">Nhắn tin</span>
+                                    </button>
+                                </form>
                                 <form method="post" action="<?= url('ban-be/' . (int)$f['friendship_id'] . '/xoa') ?>"
                                       data-confirm="Hủy kết bạn với <?= e($f['full_name']) ?>? Các chuyến đi chung vẫn giữ nguyên.">
                                     <?= csrf_field() ?>

@@ -3,6 +3,7 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Core\Validator;
+use App\Models\SocialAccount;
 use App\Models\User;
 
 /**
@@ -21,9 +22,12 @@ class AccountController extends Controller
     public function index(): void
     {
         $user = $this->requireLogin();
+        $profile = User::findById((int)$user['id']);
         $this->view('account/index', [
-            'pageTitle' => 'Tài khoản',
-            'profile'   => User::findById((int)$user['id']),
+            'pageTitle'   => 'Tài khoản',
+            'profile'     => $profile,
+            'hasPassword' => User::hasPassword($profile),
+            'social'      => SocialAccount::forUser((int)$user['id']),
         ]);
     }
 
@@ -70,21 +74,27 @@ class AccountController extends Controller
         $user = $this->requireLogin();
         $profile = User::findById((int)$user['id']);
 
-        $v = Validator::make($_POST, [
-            'current_password'      => 'required',
+        // Tài khoản tạo bằng Google/Facebook chưa có mật khẩu: cho đặt luôn, không đòi mật khẩu cũ
+        $hasPassword = User::hasPassword($profile);
+
+        $rules = [
             'new_password'          => 'required|min:8|password',
             'password_confirmation' => 'required|same:new_password',
-        ], [
+        ];
+        if ($hasPassword) {
+            $rules = ['current_password' => 'required'] + $rules;
+        }
+        $v = Validator::make($_POST, $rules, [
             'current_password'      => 'Mật khẩu hiện tại',
             'new_password'          => 'Mật khẩu mới',
             'password_confirmation' => 'Mật khẩu nhập lại',
         ]);
         $errors = $v->errors();
 
-        if (!isset($errors['current_password']) && !password_verify($_POST['current_password'], $profile['password_hash'])) {
+        if ($hasPassword && !isset($errors['current_password']) && !password_verify($_POST['current_password'], $profile['password_hash'])) {
             $errors['current_password'] = 'Mật khẩu hiện tại không đúng.';
         }
-        if (!$errors && $_POST['new_password'] === $_POST['current_password']) {
+        if ($hasPassword && !$errors && $_POST['new_password'] === $_POST['current_password']) {
             $errors['new_password'] = 'Mật khẩu mới phải khác mật khẩu hiện tại.';
         }
         if ($errors) {
@@ -94,7 +104,7 @@ class AccountController extends Controller
         }
 
         User::changePassword((int)$user['id'], $_POST['new_password']);
-        flash('success', 'Đã đổi mật khẩu.');
+        flash('success', $hasPassword ? 'Đã đổi mật khẩu.' : 'Đã đặt mật khẩu. Từ nay bạn cũng đăng nhập được bằng email và mật khẩu.');
         redirect('tai-khoan');
     }
 

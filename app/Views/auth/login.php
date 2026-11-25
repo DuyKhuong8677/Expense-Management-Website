@@ -24,6 +24,8 @@
                 <button class="btn btn-primary w-100 py-2" type="submit">Đăng nhập</button>
             </form>
 
+            <?php require VIEW_PATH . '/partials/social-login.php'; ?>
+
             <div class="text-center mt-4 pt-2 border-top">
                 <span class="text-muted small">Chưa có tài khoản?</span>
                 <a class="fw-semibold small ms-1" href="<?= url('dang-ky') ?>">Đăng ký ngay</a>

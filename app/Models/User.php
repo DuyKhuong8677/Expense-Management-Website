@@ -45,6 +45,30 @@ class User
         });
     }
 
+    /**
+     * Tạo tài khoản từ Google/Facebook: chưa có mật khẩu (password_hash NULL), vẫn có ví "Tiền mặt" như đăng ký thường.
+     */
+    public static function registerSocial(string $fullName, string $email): int
+    {
+        return Database::transaction(function () use ($fullName, $email) {
+            $userId = Database::insert(
+                'INSERT INTO users (full_name, email, password_hash) VALUES (?, ?, NULL)',
+                [trim($fullName), mb_strtolower(trim($email))]
+            );
+            Database::insert(
+                "INSERT INTO wallets (user_id, name, type, initial_balance) VALUES (?, 'Tiền mặt', 'cash', 0)",
+                [$userId]
+            );
+            return $userId;
+        });
+    }
+
+    /** Tài khoản đã có mật khẩu chưa (tạo bằng Google/Facebook thì chưa) */
+    public static function hasPassword(array $user): bool
+    {
+        return !empty($user['password_hash']);
+    }
+
     // ---- Khóa đăng nhập tạm thời sau nhiều lần sai (FR-03) ----
 
     /** Số phút còn lại của đợt tạm khóa, 0 nếu không bị khóa */
