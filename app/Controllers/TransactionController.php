@@ -20,8 +20,8 @@ use App\Models\Wallet;
  *   GET  /giao-dich/xuat-csv    xuất danh sách đang lọc ra file CSV (FR-23)     -> tải file
  *
  * Khi lưu một khoản chi làm ngân sách chạm 80% hoặc vượt 100%, hiện thêm cảnh báo (UC-02, bước 5a).
- * Còn lại cho TV3: FR-07 sắp xếp theo số tiền.
- *   Lưu ý: giao dịch thuộc danh mục đã bị ẩn sẽ không chọn lại được danh mục đó trong hộp thoại sửa — cần xử lý.
+ * Sắp xếp (FR-07): tham số ?sx=cu|tien_giam|tien_tang, mặc định mới nhất trước.
+ * Lưu ý: giao dịch thuộc danh mục đã bị ẩn sẽ không chọn lại được danh mục đó trong hộp thoại sửa.
  */
 class TransactionController extends Controller
 {
@@ -37,6 +37,7 @@ class TransactionController extends Controller
             'category_id' => (int)($_GET['danh_muc'] ?? 0),
             'wallet_id'   => (int)($_GET['vi'] ?? 0),
             'q'           => mb_substr(trim($_GET['q'] ?? ''), 0, 100),
+            'sort'        => array_key_exists($_GET['sx'] ?? '', Transaction::SORTS) ? $_GET['sx'] : '',
         ]];
     }
 

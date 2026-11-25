@@ -6,7 +6,7 @@
                     <i class="ph ph-wallet" aria-hidden="true"></i>
                 </div>
                 <h1 class="h2 mb-1">Đăng nhập</h1>
-                <p class="text-muted small">Chào mừng bạn quay lại với Quản lý chi tiêu</p>
+                <p class="text-muted small">Chào mừng bạn quay lại với Lumi</p>
             </div>
 
             <form method="post" action="<?= url('dang-nhap') ?>" novalidate>

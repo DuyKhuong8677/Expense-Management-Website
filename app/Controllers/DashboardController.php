@@ -6,12 +6,7 @@ use App\Models\Budget;
 use App\Models\Transaction;
 use App\Models\Wallet;
 
-/**
- * Tổng quan — phụ trách: TV5 (feature/bao-cao)
- * Đã có: 4 thẻ số liệu tháng này, biểu đồ tròn chi theo danh mục, 5 giao dịch gần nhất.
- * Đã có thêm: thanh tiến độ ngân sách tháng này (dùng Budget của TV4).
- * Còn lại cho TV5: trang Báo cáo 12 tháng, xuất CSV.
- */
+/** Trang tổng quan: số liệu tháng, biểu đồ chi theo danh mục, giao dịch gần đây, ngân sách. */
 class DashboardController extends Controller
 {
     public function index(): void

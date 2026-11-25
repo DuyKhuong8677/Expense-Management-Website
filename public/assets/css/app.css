@@ -1,5 +1,5 @@
 /*
- * Giao diện chung — Hệ thống Bento Dashboard Hiện đại
+ * Giao diện chung
  * Hỗ trợ Dual Theme: Clean Light Mode & Layered Slate Dark Mode
  * Tối ưu hóa cho số liệu tài chính, phông chữ tabular-nums và độ tương phản cao.
  */
@@ -111,7 +111,7 @@ small, .small, .form-text {
     color: var(--c-text-muted) !important;
 }
 
-/* Nhãn KPI Bento Dashboard */
+/* Nhãn KPI */
 .stat-label {
     font-size: 12px;
     font-weight: 600;
@@ -188,7 +188,7 @@ p, .readable {
     max-width: 65ch;
 }
 
-/* ===== 3. Nút & Tương tác (Animate-UI Springs & Lucian-UXUI) ===== */
+/* ===== 3. Nút & Tương tác ===== */
 .btn {
     --bs-btn-font-weight: 600;
     --bs-btn-padding-y: 8px;
@@ -282,10 +282,9 @@ p, .readable {
 }
 
 /* =========================================================
-   Lucian UX/UI Prompt #021 · Day–Night Sky Switch (낮·밤 하늘 스위치)
-   MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#021
+   Công tắc Ngày / Đêm
    ========================================================= */
-.ux.u021 {
+.ux.tsw {
     --ux-ease: cubic-bezier(.4, 0, .2, 1);
     --ux-spring: cubic-bezier(.34, 1.56, .64, 1);
     --ux-accent: var(--c-primary);
@@ -302,7 +301,7 @@ p, .readable {
 }
 
 /* Thân công tắc bầu trời Ngày / Đêm */
-.u021-sw {
+.tsw-sw {
     position: relative;
     width: 212px;
     height: 72px;
@@ -318,7 +317,7 @@ p, .readable {
     flex-shrink: 0;
 }
 
-.u021-sw::before {
+.tsw-sw::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -328,30 +327,30 @@ p, .readable {
     transition: opacity 0.8s cubic-bezier(.4, 0, .2, 1);
 }
 
-.u021-sw:hover {
+.tsw-sw:hover {
     transform: translateY(-1px);
 }
 
-.u021-sw:focus-visible {
+.tsw-sw:focus-visible {
     outline: 2px solid var(--c-primary);
     outline-offset: 3px;
 }
 
 /* Trạng thái Ban đêm (Night Mode) */
-.u021.is-night .u021-sw::before,
-[data-bs-theme="dark"] .u021 .u021-sw::before,
-[data-theme="dark"] .u021 .u021-sw::before {
+.tsw.is-night .tsw-sw::before,
+[data-bs-theme="dark"] .tsw .tsw-sw::before,
+[data-theme="dark"] .tsw .tsw-sw::before {
     opacity: 1;
 }
 
-.u021.is-night .u021-sw,
-[data-bs-theme="dark"] .u021 .u021-sw,
-[data-theme="dark"] .u021 .u021-sw {
+.tsw.is-night .tsw-sw,
+[data-bs-theme="dark"] .tsw .tsw-sw,
+[data-theme="dark"] .tsw .tsw-sw {
     box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 -2px 4px rgba(255, 255, 255, 0.08), 0 10px 22px -10px rgba(20, 24, 70, 0.85);
 }
 
 /* Vòng hào quang mặt trời */
-.u021-halo {
+.tsw-halo {
     position: absolute;
     z-index: 1;
     left: 36px;
@@ -360,23 +359,23 @@ p, .readable {
     height: 0;
     transition: transform 0.9s cubic-bezier(.34, 1.56, .64, 1);
 }
-.u021-halo i {
+.tsw-halo i {
     position: absolute;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.12);
 }
-.u021-halo i:nth-child(1) { width: 100px; height: 100px; margin: -50px; }
-.u021-halo i:nth-child(2) { width: 140px; height: 140px; margin: -70px; }
-.u021-halo i:nth-child(3) { width: 180px; height: 180px; margin: -90px; }
+.tsw-halo i:nth-child(1) { width: 100px; height: 100px; margin: -50px; }
+.tsw-halo i:nth-child(2) { width: 140px; height: 140px; margin: -70px; }
+.tsw-halo i:nth-child(3) { width: 180px; height: 180px; margin: -90px; }
 
-.u021.is-night .u021-halo,
-[data-bs-theme="dark"] .u021 .u021-halo,
-[data-theme="dark"] .u021 .u021-halo {
+.tsw.is-night .tsw-halo,
+[data-bs-theme="dark"] .tsw .tsw-halo,
+[data-theme="dark"] .tsw .tsw-halo {
     transform: translateX(138px);
 }
 
 /* Núm xoay: Mặt trời (Day) -> Mặt trăng miệng hố (Moon) */
-.u021-knob {
+.tsw-knob {
     position: absolute;
     z-index: 3;
     left: 7px;
@@ -391,7 +390,7 @@ p, .readable {
 }
 
 /* Mặt trăng miệng hố (Cratered Moon) */
-.u021-moon {
+.tsw-moon {
     position: absolute;
     inset: 0;
     border-radius: 50%;
@@ -400,49 +399,49 @@ p, .readable {
     transform: translateX(100%);
     transition: transform 0.8s cubic-bezier(.4, 0, .2, 1), opacity 0.4s cubic-bezier(.4, 0, .2, 1);
 }
-.u021-moon i {
+.tsw-moon i {
     position: absolute;
     border-radius: 50%;
     background: #A3AABC;
     box-shadow: inset 1px 2px 2px rgba(0, 0, 0, 0.18);
 }
-.u021-moon i:nth-child(1) { left: 14px; top: 12px; width: 14px; height: 14px; }
-.u021-moon i:nth-child(2) { left: 34px; top: 28px; width: 11px; height: 11px; }
-.u021-moon i:nth-child(3) { left: 17px; top: 35px; width: 7px; height: 7px; }
+.tsw-moon i:nth-child(1) { left: 14px; top: 12px; width: 14px; height: 14px; }
+.tsw-moon i:nth-child(2) { left: 34px; top: 28px; width: 11px; height: 11px; }
+.tsw-moon i:nth-child(3) { left: 17px; top: 35px; width: 7px; height: 7px; }
 
-.u021.is-night .u021-knob,
-[data-bs-theme="dark"] .u021 .u021-knob,
-[data-theme="dark"] .u021 .u021-knob {
+.tsw.is-night .tsw-knob,
+[data-bs-theme="dark"] .tsw .tsw-knob,
+[data-theme="dark"] .tsw .tsw-knob {
     transform: translateX(138px) rotate(200deg);
 }
 
-.u021.is-night .u021-moon,
-[data-bs-theme="dark"] .u021 .u021-moon,
-[data-theme="dark"] .u021 .u021-moon {
+.tsw.is-night .tsw-moon,
+[data-bs-theme="dark"] .tsw .tsw-moon,
+[data-theme="dark"] .tsw .tsw-moon {
     opacity: 1;
     transform: none;
 }
 
 /* Đám mây ban ngày (Clouds) chìm dần khi trời tối */
-.u021-clouds {
+.tsw-clouds {
     position: absolute;
     z-index: 2;
     inset: 0;
     transition: transform 0.8s cubic-bezier(.4, 0, .2, 1), opacity 0.6s cubic-bezier(.4, 0, .2, 1);
 }
-.u021-clouds i {
+.tsw-clouds i {
     position: absolute;
     border-radius: 999px;
     background: #FFFFFF;
 }
-.u021-clouds i:nth-child(1) {
+.tsw-clouds i:nth-child(1) {
     right: -10px;
     bottom: -16px;
     width: 95px;
     height: 44px;
     box-shadow: -38px 6px 0 -5px #FFFFFF, -65px 14px 0 -8px #FFFFFF;
 }
-.u021-clouds i:nth-child(2) {
+.tsw-clouds i:nth-child(2) {
     right: 18px;
     bottom: -24px;
     width: 76px;
@@ -452,15 +451,15 @@ p, .readable {
     z-index: -1;
 }
 
-.u021.is-night .u021-clouds,
-[data-bs-theme="dark"] .u021 .u021-clouds,
-[data-theme="dark"] .u021 .u021-clouds {
+.tsw.is-night .tsw-clouds,
+[data-bs-theme="dark"] .tsw .tsw-clouds,
+[data-theme="dark"] .tsw .tsw-clouds {
     transform: translateY(65px);
     opacity: 0;
 }
 
 /* Các vì sao lấp lánh ban đêm (Twinkling Stars) */
-.u021-stars {
+.tsw-stars {
     position: absolute;
     z-index: 1;
     inset: 0;
@@ -468,28 +467,28 @@ p, .readable {
     transform: translateY(-24px);
     transition: transform 0.8s cubic-bezier(.4, 0, .2, 1), opacity 0.6s cubic-bezier(.4, 0, .2, 1);
 }
-.u021-stars i {
+.tsw-stars i {
     position: absolute;
     width: 3.5px;
     height: 3.5px;
     border-radius: 50%;
     background: #FFFFFF;
     box-shadow: 0 0 5px #FFFFFF;
-    animation: u021-tw 2.4s ease-in-out infinite;
+    animation: tsw-tw 2.4s ease-in-out infinite;
 }
-@keyframes u021-tw {
+@keyframes tsw-tw {
     50% { opacity: 0.3; transform: scale(0.6); }
 }
 
-.u021.is-night .u021-stars,
-[data-bs-theme="dark"] .u021 .u021-stars,
-[data-theme="dark"] .u021 .u021-stars {
+.tsw.is-night .tsw-stars,
+[data-bs-theme="dark"] .tsw .tsw-stars,
+[data-theme="dark"] .tsw .tsw-stars {
     opacity: 1;
     transform: none;
 }
 
-/* Nhãn trượt trạng thái (Status label) - Lucian #021 */
-.u021-lab {
+/* Nhãn trượt trạng thái (Status label) */
+.tsw-lab {
     margin: 0;
     position: relative;
     width: 100%;
@@ -499,7 +498,7 @@ p, .readable {
     text-align: center;
     pointer-events: none;
 }
-.u021-val {
+.tsw-val {
     position: absolute;
     inset: 0;
     height: 22px;
@@ -511,75 +510,75 @@ p, .readable {
     white-space: nowrap;
     transition: transform 0.45s cubic-bezier(.34, 1.56, .64, 1), opacity 0.25s ease;
 }
-.u021-val-title {
+.tsw-val-title {
     font-size: 13px;
     font-weight: 700;
     letter-spacing: -0.015em;
     color: var(--c-text);
 }
-.u021-val-sub {
+.tsw-val-sub {
     font-size: 11.5px;
     font-weight: 500;
     color: var(--c-text-muted);
 }
 
 /* Trạng thái mặc định (Ban ngày / Light mode) */
-.u021-val-day {
+.tsw-val-day {
     transform: translateY(0);
     opacity: 1;
 }
-.u021-val-night {
+.tsw-val-night {
     transform: translateY(100%);
     opacity: 0;
 }
 
 /* Trạng thái ban đêm (Ban đêm / Dark mode) */
-.u021.is-night .u021-val-day,
-[data-bs-theme="dark"] .u021 .u021-val-day,
-[data-theme="dark"] .u021 .u021-val-day {
+.tsw.is-night .tsw-val-day,
+[data-bs-theme="dark"] .tsw .tsw-val-day,
+[data-theme="dark"] .tsw .tsw-val-day {
     transform: translateY(-100%);
     opacity: 0;
 }
-.u021.is-night .u021-val-night,
-[data-bs-theme="dark"] .u021 .u021-val-night,
-[data-theme="dark"] .u021 .u021-val-night {
+.tsw.is-night .tsw-val-night,
+[data-bs-theme="dark"] .tsw .tsw-val-night,
+[data-theme="dark"] .tsw .tsw-val-night {
     transform: translateY(0);
     opacity: 1;
 }
 
 /* Thu gọn trên Sidebar thu gọn (Collapsed rail) */
-.sidebar-is-collapsed .u021 {
+.sidebar-is-collapsed .tsw {
     width: 44px;
     height: 44px;
     padding: 0;
     margin: 0 auto;
 }
-.sidebar-is-collapsed .u021-sw {
+.sidebar-is-collapsed .tsw-sw {
     width: 44px;
     height: 44px;
     border-radius: var(--r-md);
 }
-.sidebar-is-collapsed .u021-knob {
+.sidebar-is-collapsed .tsw-knob {
     left: 6px;
     top: 6px;
     width: 32px;
     height: 32px;
 }
-.sidebar-is-collapsed .u021.is-night .u021-knob,
-.sidebar-is-collapsed [data-bs-theme="dark"] .u021 .u021-knob {
+.sidebar-is-collapsed .tsw.is-night .tsw-knob,
+.sidebar-is-collapsed [data-bs-theme="dark"] .tsw .tsw-knob {
     transform: rotate(200deg);
 }
-.sidebar-is-collapsed .u021-halo,
-.sidebar-is-collapsed .u021-clouds,
-.sidebar-is-collapsed .u021-stars,
-.sidebar-is-collapsed .u021-lab {
+.sidebar-is-collapsed .tsw-halo,
+.sidebar-is-collapsed .tsw-clouds,
+.sidebar-is-collapsed .tsw-stars,
+.sidebar-is-collapsed .tsw-lab {
     display: none !important;
 }
 
 /* =========================================================
-   Compact Header Sky Switch (Lucian #021) cho Header & Public Nav
+   Compact Header Sky Switch cho Header & Public Nav
    ========================================================= */
-.u021-header-sw {
+.tsw-header-sw {
     position: relative;
     width: 62px;
     height: 34px;
@@ -594,7 +593,7 @@ p, .readable {
     flex-shrink: 0;
     transition: transform var(--transition-fast), box-shadow 0.6s ease;
 }
-.u021-header-sw::before {
+.tsw-header-sw::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -603,23 +602,23 @@ p, .readable {
     opacity: 0;
     transition: opacity 0.6s ease;
 }
-.u021-header-sw:hover {
+.tsw-header-sw:hover {
     transform: translateY(-1px);
 }
-.u021-header-sw:focus-visible {
+.tsw-header-sw:focus-visible {
     outline: 2px solid var(--c-primary);
     outline-offset: 2px;
 }
-[data-bs-theme="dark"] .u021-header-sw::before,
-[data-theme="dark"] .u021-header-sw::before {
+[data-bs-theme="dark"] .tsw-header-sw::before,
+[data-theme="dark"] .tsw-header-sw::before {
     opacity: 1;
 }
-[data-bs-theme="dark"] .u021-header-sw,
-[data-theme="dark"] .u021-header-sw {
+[data-bs-theme="dark"] .tsw-header-sw,
+[data-theme="dark"] .tsw-header-sw {
     box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 -1px 2px rgba(255, 255, 255, 0.1), 0 3px 10px -3px rgba(20, 24, 70, 0.7);
 }
 
-.u021-h-knob {
+.tsw-h-knob {
     position: absolute;
     z-index: 3;
     left: 3px;
@@ -632,7 +631,7 @@ p, .readable {
     box-shadow: 0 2px 6px -1px rgba(140, 80, 0, 0.5), inset -2px -2px 4px rgba(200, 110, 0, 0.35), inset 2px 2px 3px rgba(255, 255, 255, 0.5);
     transition: transform 0.65s cubic-bezier(.34, 1.56, .64, 1);
 }
-.u021-h-moon {
+.tsw-h-moon {
     position: absolute;
     inset: 0;
     border-radius: 50%;
@@ -641,44 +640,44 @@ p, .readable {
     transform: translateX(100%);
     transition: transform 0.6s ease, opacity 0.3s ease;
 }
-.u021-h-moon i {
+.tsw-h-moon i {
     position: absolute;
     border-radius: 50%;
     background: #A3AABC;
     box-shadow: inset 1px 1px 1px rgba(0, 0, 0, 0.18);
 }
-.u021-h-moon i:nth-child(1) { left: 7px; top: 6px; width: 7px; height: 7px; }
-.u021-h-moon i:nth-child(2) { left: 16px; top: 14px; width: 5px; height: 5px; }
+.tsw-h-moon i:nth-child(1) { left: 7px; top: 6px; width: 7px; height: 7px; }
+.tsw-h-moon i:nth-child(2) { left: 16px; top: 14px; width: 5px; height: 5px; }
 
-[data-bs-theme="dark"] .u021-h-knob,
-[data-theme="dark"] .u021-h-knob {
+[data-bs-theme="dark"] .tsw-h-knob,
+[data-theme="dark"] .tsw-h-knob {
     transform: translateX(28px) rotate(200deg);
 }
-[data-bs-theme="dark"] .u021-h-moon,
-[data-theme="dark"] .u021-h-moon {
+[data-bs-theme="dark"] .tsw-h-moon,
+[data-theme="dark"] .tsw-h-moon {
     opacity: 1;
     transform: none;
 }
 
-.u021-h-clouds {
+.tsw-h-clouds {
     position: absolute;
     z-index: 2;
     inset: 0;
     transition: transform 0.6s ease, opacity 0.4s ease;
 }
-.u021-h-clouds i {
+.tsw-h-clouds i {
     position: absolute;
     border-radius: 999px;
     background: #FFFFFF;
 }
-.u021-h-clouds i:nth-child(1) {
+.tsw-h-clouds i:nth-child(1) {
     right: -4px;
     bottom: -8px;
     width: 32px;
     height: 18px;
     box-shadow: -12px 3px 0 -2px #FFFFFF, -22px 6px 0 -4px #FFFFFF;
 }
-.u021-h-clouds i:nth-child(2) {
+.tsw-h-clouds i:nth-child(2) {
     right: 6px;
     bottom: -12px;
     width: 24px;
@@ -686,13 +685,13 @@ p, .readable {
     background: #E3F1FF;
     z-index: -1;
 }
-[data-bs-theme="dark"] .u021-h-clouds,
-[data-theme="dark"] .u021-h-clouds {
+[data-bs-theme="dark"] .tsw-h-clouds,
+[data-theme="dark"] .tsw-h-clouds {
     transform: translateY(28px);
     opacity: 0;
 }
 
-.u021-h-stars {
+.tsw-h-stars {
     position: absolute;
     z-index: 1;
     inset: 0;
@@ -700,7 +699,7 @@ p, .readable {
     transform: translateY(-10px);
     transition: transform 0.6s ease, opacity 0.4s ease;
 }
-.u021-h-stars i {
+.tsw-h-stars i {
     position: absolute;
     width: 2.5px;
     height: 2.5px;
@@ -708,32 +707,32 @@ p, .readable {
     background: #FFFFFF;
     box-shadow: 0 0 3px #FFFFFF;
 }
-.u021-h-stars i:nth-child(1) { left: 8px; top: 8px; }
-.u021-h-stars i:nth-child(2) { left: 18px; top: 18px; width: 2px; height: 2px; }
-.u021-h-stars i:nth-child(3) { left: 10px; top: 22px; width: 1.5px; height: 1.5px; }
+.tsw-h-stars i:nth-child(1) { left: 8px; top: 8px; }
+.tsw-h-stars i:nth-child(2) { left: 18px; top: 18px; width: 2px; height: 2px; }
+.tsw-h-stars i:nth-child(3) { left: 10px; top: 22px; width: 1.5px; height: 1.5px; }
 
-[data-bs-theme="dark"] .u021-h-stars,
-[data-theme="dark"] .u021-h-stars {
+[data-bs-theme="dark"] .tsw-h-stars,
+[data-theme="dark"] .tsw-h-stars {
     opacity: 1;
     transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .u021-sw,
-    .u021-sw::before,
-    .u021-halo,
-    .u021-knob,
-    .u021-moon,
-    .u021-clouds,
-    .u021-stars,
-    .u021-val,
-    .u021-val *,
-    .u021-header-sw,
-    .u021-header-sw::before,
-    .u021-h-knob,
-    .u021-h-moon,
-    .u021-h-clouds,
-    .u021-h-stars {
+    .tsw-sw,
+    .tsw-sw::before,
+    .tsw-halo,
+    .tsw-knob,
+    .tsw-moon,
+    .tsw-clouds,
+    .tsw-stars,
+    .tsw-val,
+    .tsw-val *,
+    .tsw-header-sw,
+    .tsw-header-sw::before,
+    .tsw-h-knob,
+    .tsw-h-moon,
+    .tsw-h-clouds,
+    .tsw-h-stars {
         transition: none !important;
         animation: none !important;
     }
@@ -753,14 +752,14 @@ p, .readable {
 /* Tắt mọi transition màu nền / màu chữ trong lúc đổi theme để tránh tạo màu xám đục trung gian (ngoại trừ các switch #021/#219) */
 html.theme-revealing,
 html.theme-revealing body,
-html.theme-revealing *:not(.u219-tg):not(.u219-tg *):not(.sidebar-theme-btn):not(.sidebar-theme-btn *):not(.u021):not(.u021 *):not(.u021-header-sw):not(.u021-header-sw *),
+html.theme-revealing *:not(.u219-tg):not(.u219-tg *):not(.sidebar-theme-btn):not(.sidebar-theme-btn *):not(.tsw):not(.tsw *):not(.tsw-header-sw):not(.tsw-header-sw *),
 html.theme-instant-switch,
 html.theme-instant-switch body,
-html.theme-instant-switch *:not(.u219-tg):not(.u219-tg *):not(.sidebar-theme-btn):not(.sidebar-theme-btn *):not(.u021):not(.u021 *):not(.u021-header-sw):not(.u021-header-sw *) {
+html.theme-instant-switch *:not(.u219-tg):not(.u219-tg *):not(.sidebar-theme-btn):not(.sidebar-theme-btn *):not(.tsw):not(.tsw *):not(.tsw-header-sw):not(.tsw-header-sw *) {
     transition: none !important;
 }
 
-/* Khóa các view-transition-name con khi đang chạy Circular Reveal để chỉ duy nhất root hiển thị */
+/* Khóa các view-transition-name con khi đang chạy  để chỉ duy nhất root hiển thị */
 html.theme-revealing * {
     view-transition-name: none !important;
 }
@@ -771,7 +770,7 @@ html:not(.theme-ready) * {
     transition: none !important;
 }
 
-/* Chuẩn View Transitions API cho Circular Reveal Dark Mode (#219):
+/* Chuẩn View Transitions API cho  Dark Mode (#219):
    - animation: none !important: ngăn browser tự động fade-out ::view-transition-old về 0 (nguyên nhân gây chớp đen màn hình)
    - mix-blend-mode: normal !important: ngăn browser áp dụng phép hòa trộn cộng sáng plus-lighter làm biến dạng màu
    - ::view-transition-old(root) cố định ở lớp dưới (z-index: 1)
@@ -846,7 +845,7 @@ html:not(.theme-ready) * {
     margin-top: 5px;
 }
 
-/* ===== 5. Bento Cards & Khung giao diện ===== */
+/* ===== 5. thẻ Cards & Khung giao diện ===== */
 .card {
     border: 1px solid var(--c-line);
     border-radius: var(--r-lg);
@@ -1005,7 +1004,7 @@ body.modal-open .sidebar-floating-tooltip {
     color: var(--c-text) !important;
 }
 
-/* ===== 6. Khung ứng dụng: Glassy SideBar V5 + Header + Main ===== */
+/* ===== 6. Khung ứng dụng: sidebar + Header + Main ===== */
 .app-shell {
     min-height: 100vh;
     display: flex;
@@ -1530,7 +1529,7 @@ body.modal-open .sidebar-floating-tooltip {
 
 /* =========================================================
    NHÃN NỔI THÔNG MINH CHO MENU THU GỌN (FLOATING TOOLTIP)
-   (Lucian UX/UI #076 & Animate UI Springs)
+   
    ========================================================= */
 .sidebar-floating-tooltip {
     position: fixed;
@@ -1644,7 +1643,7 @@ body.modal-open .sidebar-floating-tooltip {
 }
 
 /* =========================================================
-   CHUYỂN TRANG MƯỢT MÀ & VIEW TRANSITIONS (Animate UI & Lucian UX/UI)
+   CHUYỂN TRANG MƯỢT MÀ & VIEW TRANSITIONS
    ========================================================= */
 
 /* Kích hoạt Native Cross-Document View Transitions */
@@ -1662,7 +1661,7 @@ body.modal-open .sidebar-floating-tooltip {
 }
 
 .bottom-nav,
-.u041 {
+.bnav {
     view-transition-name: app-bottom-nav;
 }
 
@@ -1737,7 +1736,7 @@ body.modal-open .app-content {
    TIẾN TRÌNH HIỂN THỊ SO LE (PROGRESSIVE STAGGER REVEAL)
    ========================================================= */
 
-/* Các thẻ Bento KPI đầu trang xuất hiện so le êm ái */
+/* Các thẻ KPI đầu trang xuất hiện so le êm ái */
 .app-content > .row:first-of-type > [class*="col-"] > .card {
     animation: staggerCard 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -1877,9 +1876,9 @@ body.modal-open .app-content {
     color: inherit;
 }
 
-/* Thanh điều hướng dưới cùng cho điện thoại (Lucian UX/UI Prompt #041) */
+/* Thanh điều hướng dưới cùng cho điện thoại */
 .bottom-nav,
-.u041 {
+.bnav {
     display: none;
 }
 
@@ -1939,10 +1938,9 @@ body.modal-open .app-content {
     }
 
     /* =========================================================
-       Lucian UX/UI Prompt #041 · Notched bottom tab bar
-       MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#041
+       Thanh tab dưới cho điện thoại
        ========================================================= */
-    .ux.u041 {
+    .ux.bnav {
         --x: 34px;
         position: fixed;
         left: 50%;
@@ -1958,13 +1956,13 @@ body.modal-open .app-content {
         -webkit-user-select: none;
     }
 
-    .u041-bar,
-    .u041-bub,
-    .u041-tabs {
+    .bnav-bar,
+    .bnav-bub,
+    .bnav-tabs {
         pointer-events: auto;
     }
 
-    .u041-bar {
+    .bnav-bar {
         position: relative;
         width: 100%;
         height: 84px;
@@ -1976,7 +1974,7 @@ body.modal-open .app-content {
         transition: background-color var(--transition-theme), box-shadow var(--transition-theme);
     }
 
-    .u041-shadow {
+    .bnav-shadow {
         position: absolute;
         left: 0;
         right: 0;
@@ -1987,12 +1985,12 @@ body.modal-open .app-content {
         pointer-events: none;
     }
 
-    [data-bs-theme="dark"] .u041-shadow,
-    [data-theme="dark"] .u041-shadow {
+    [data-bs-theme="dark"] .bnav-shadow,
+    [data-theme="dark"] .bnav-shadow {
         box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
     }
 
-    .u041-bub {
+    .bnav-bub {
         position: absolute;
         left: var(--x);
         top: calc(100% - 84px - 35px);
@@ -2000,24 +1998,24 @@ body.modal-open .app-content {
         height: 62px;
         margin-left: -31px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #14B8A6 0%, #0F766E 100%);
-        box-shadow: 0 12px 26px -8px rgba(15, 118, 110, 0.65);
+        background: var(--c-primary);
+        box-shadow: 3px 3px 0 var(--c-ink);
         transition: opacity 0.3s ease, transform 0.3s cubic-bezier(.34, 1.45, .64, 1);
     }
 
-    [data-bs-theme="dark"] .u041-bub,
-    [data-theme="dark"] .u041-bub {
-        background: linear-gradient(135deg, #2DD4BF 0%, #14B8A6 60%, #0D9488 100%);
-        box-shadow: 0 14px 28px -8px rgba(20, 184, 166, 0.65);
+    [data-bs-theme="dark"] .bnav-bub,
+    [data-theme="dark"] .bnav-bub {
+        background: var(--c-primary);
+        box-shadow: 3px 3px 0 var(--c-ink);
     }
 
-    .u041-bub.is-hidden {
+    .bnav-bub.is-hidden {
         opacity: 0;
         transform: scale(0.5);
         pointer-events: none;
     }
 
-    .u041-tabs {
+    .bnav-tabs {
         position: absolute;
         left: 0;
         right: 0;
@@ -2029,12 +2027,12 @@ body.modal-open .app-content {
         list-style: none;
     }
 
-    .u041-tabs > li {
+    .bnav-tabs > li {
         flex: 1;
         display: flex;
     }
 
-    .u041-tab {
+    .bnav-tab {
         position: relative;
         flex: 1;
         height: 100%;
@@ -2051,17 +2049,17 @@ body.modal-open .app-content {
         cursor: pointer;
     }
 
-    .u041-tab:hover .u041-ic {
+    .bnav-tab:hover .bnav-ic {
         color: var(--c-text);
     }
 
-    .u041-tab:focus-visible {
+    .bnav-tab:focus-visible {
         outline: 2px solid var(--c-primary);
         outline-offset: -6px;
         border-radius: 18px;
     }
 
-    .u041-ic {
+    .bnav-ic {
         position: absolute;
         left: 50%;
         top: 22px;
@@ -2075,7 +2073,7 @@ body.modal-open .app-content {
         color: var(--c-text-muted);
     }
 
-    .u041-ic svg {
+    .bnav-ic svg {
         width: 100%;
         height: 100%;
         fill: none;
@@ -2085,7 +2083,7 @@ body.modal-open .app-content {
         stroke-linejoin: round;
     }
 
-    .u041-lab {
+    .bnav-lab {
         position: absolute;
         left: 0;
         right: 0;
@@ -2101,21 +2099,21 @@ body.modal-open .app-content {
         pointer-events: none;
     }
 
-    .u041-tab[aria-selected="true"] .u041-ic {
+    .bnav-tab[aria-selected="true"] .bnav-ic {
         transform: translateY(-39px);
         color: #FFFFFF;
     }
 
-    [data-bs-theme="dark"] .u041-tab[aria-selected="true"] .u041-ic,
-    [data-theme="dark"] .u041-tab[aria-selected="true"] .u041-ic {
+    [data-bs-theme="dark"] .bnav-tab[aria-selected="true"] .bnav-ic,
+    [data-theme="dark"] .bnav-tab[aria-selected="true"] .bnav-ic {
         color: #0F172A;
     }
 
-    .u041-tab[aria-selected="true"] .u041-ic svg {
+    .bnav-tab[aria-selected="true"] .bnav-ic svg {
         stroke-width: 2.2;
     }
 
-    .u041-tab[aria-selected="true"] .u041-lab {
+    .bnav-tab[aria-selected="true"] .bnav-lab {
         opacity: 1;
         transform: none;
     }
@@ -2474,7 +2472,7 @@ body.modal-open .app-content {
     box-shadow: var(--sh-focus);
 }
 
-/* ===== 11. Biểu đồ Bento (Chart.js) ===== */
+/* ===== 11. Biểu đồ (Chart.js) ===== */
 .chart-box {
     position: relative;
     height: 300px;
@@ -2492,7 +2490,7 @@ body.modal-open .app-content {
     }
 }
 
-/* ===== 12. Tiếp cận & Tôn trọng chuyển động giảm (Animate-UI / a11y) ===== */
+/* ===== 12. Tiếp cận & Tôn trọng chuyển động giảm ===== */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -2533,10 +2531,10 @@ body.modal-open .app-content {
     .cat-card:active,
     .avatar:hover,
     .bottom-nav a.active i,
-    .u041-tab,
-    .u041-ic,
-    .u041-lab,
-    .u041-bub {
+    .bnav-tab,
+    .bnav-ic,
+    .bnav-lab,
+    .bnav-bub {
         transform: none !important;
     }
 }

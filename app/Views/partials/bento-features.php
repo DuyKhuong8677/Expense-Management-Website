@@ -1,15 +1,5 @@
-<!-- Lucian UX/UI Prompt #214 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#214 -->
-<!--
-Element: Living bento feature grid
-ID: 214 · Category: Sections & Content · Tags: bento, features, grid, hover, landing
-What it does: Features are introduced in a bento grid of interlocking tiles of different sizes. Hover a tile and it lifts slightly with a brighter border while its own little scene plays: the collaboration tile gathers avatars and types text, the search tile enters a query, the stats tile grows bars, the security tile pulses its shield, and the integrations tile scrolls a row of icons.
-How to use it: Hover each tile to see its own motion
-Footprint: fixed size, square (adapted to responsive Bento card)
-Needs: tokens mapped to project's theme variables.
-Live demo: https://lucianlabs.dev/uxui-prompt/#214
--->
 <style>
-.ux.u214 {
+.ux.bfeat {
     --ux-accent: var(--c-primary);
     --ux-accent-soft: var(--c-primary-tint);
     --ux-surface: var(--c-surface);
@@ -33,14 +23,14 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
     transition: background var(--transition-theme), border-color var(--transition-theme);
 }
 
-.u214-hd {
+.bfeat-hd {
     position: absolute;
     left: 18px;
     top: 16px;
     right: 18px;
     pointer-events: none;
 }
-.u214-hd small {
+.bfeat-hd small {
     display: block;
     font-size: 10px;
     font-weight: 800;
@@ -48,7 +38,7 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
     color: var(--ux-accent);
     text-transform: uppercase;
 }
-.u214-hd h3 {
+.bfeat-hd h3 {
     margin: 2px 0 0;
     font-size: 17px;
     font-weight: 800;
@@ -56,7 +46,7 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
     color: var(--ux-ink);
 }
 
-.u214-gd {
+.bfeat-gd {
     position: absolute;
     left: 14px;
     right: 14px;
@@ -69,7 +59,7 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
     gap: 8px;
 }
 
-.u214-t {
+.bfeat-t {
     position: relative;
     overflow: hidden;
     border-radius: 14px;
@@ -81,19 +71,19 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
     transition: transform .35s cubic-bezier(.3, 1.4, .5, 1), box-shadow .3s, border-color .3s;
 }
 
-.u214-t:hover,
-.u214-t.g-hov,
-.u214-t:focus-visible {
+.bfeat-t:hover,
+.bfeat-t.g-hov,
+.bfeat-t:focus-visible {
     transform: translateY(-3px);
     box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ux-accent) 55%, transparent), 0 12px 24px -14px var(--ux-accent);
 }
 
-.u214-t:focus-visible {
+.bfeat-t:focus-visible {
     outline: 2px solid var(--ux-accent);
     outline-offset: 1px;
 }
 
-.u214-t b {
+.bfeat-t b {
     position: relative;
     z-index: 1;
     display: block;
@@ -102,7 +92,7 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
     color: var(--ux-ink);
 }
 
-.u214-t small {
+.bfeat-t small {
     position: relative;
     z-index: 1;
     display: block;
@@ -112,20 +102,20 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
     margin-top: 1px;
 }
 
-.u214-a { grid-area: a; }
-.u214-b { grid-area: b; }
-.u214-c { grid-area: c; }
-.u214-d { grid-area: d; }
-.u214-e { grid-area: e; }
+.bfeat-a { grid-area: a; }
+.bfeat-b { grid-area: b; }
+.bfeat-c { grid-area: c; }
+.bfeat-d { grid-area: d; }
+.bfeat-e { grid-area: e; }
 
 /* Tile A: Avatars + Typing */
-.u214-av {
+.bfeat-av {
     position: absolute;
     right: 10px;
     top: 9px;
     display: flex;
 }
-.u214-av i {
+.bfeat-av i {
     width: 20px;
     height: 20px;
     border-radius: 50%;
@@ -133,12 +123,12 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
     margin-left: -6px;
     transition: transform .45s cubic-bezier(.3, 1.5, .5, 1);
 }
-.u214-av i:nth-child(1) { background: #F472B6; transform: translateX(16px); }
-.u214-av i:nth-child(2) { background: #60A5FA; transform: translateX(8px); }
-.u214-av i:nth-child(3) { background: #34D399; }
-.u214-a.is-on .u214-av i { transform: none; }
+.bfeat-av i:nth-child(1) { background: #F472B6; transform: translateX(16px); }
+.bfeat-av i:nth-child(2) { background: #60A5FA; transform: translateX(8px); }
+.bfeat-av i:nth-child(3) { background: #34D399; }
+.bfeat-a.is-on .bfeat-av i { transform: none; }
 
-.u214-ty {
+.bfeat-ty {
     position: absolute;
     left: 10px;
     right: 10px;
@@ -156,7 +146,7 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
     overflow: hidden;
     text-overflow: ellipsis;
 }
-.u214-ty::after {
+.bfeat-ty::after {
     content: "";
     display: inline-block;
     width: 1.5px;
@@ -167,7 +157,7 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
 }
 
 /* Tile B: Search + Result bars */
-.u214-sb {
+.bfeat-sb {
     margin-top: 8px;
     height: 24px;
     padding: 0 7px;
@@ -183,19 +173,19 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
     white-space: nowrap;
     overflow: hidden;
 }
-.u214-sb svg {
+.bfeat-sb svg {
     flex: none;
     width: 11px;
     height: 11px;
     color: var(--ux-ink-3);
 }
-.u214-rs {
+.bfeat-rs {
     margin-top: 6px;
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
-.u214-rs i {
+.bfeat-rs i {
     height: 7px;
     border-radius: 4px;
     background: var(--ux-line);
@@ -204,14 +194,14 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
     opacity: .4;
     transition: transform .45s cubic-bezier(.3, 1.3, .5, 1), opacity .3s;
 }
-.u214-rs i:nth-child(2) { transition-delay: .06s; }
-.u214-rs i:nth-child(3) { transition-delay: .12s; }
-.u214-rs i:nth-child(4) { transition-delay: .18s; }
-.u214-b.is-on .u214-rs i { transform: scaleX(var(--w, 1)); opacity: 1; }
-.u214-rs i:first-child { background: color-mix(in srgb, var(--ux-accent) 45%, transparent); }
+.bfeat-rs i:nth-child(2) { transition-delay: .06s; }
+.bfeat-rs i:nth-child(3) { transition-delay: .12s; }
+.bfeat-rs i:nth-child(4) { transition-delay: .18s; }
+.bfeat-b.is-on .bfeat-rs i { transform: scaleX(var(--w, 1)); opacity: 1; }
+.bfeat-rs i:first-child { background: color-mix(in srgb, var(--ux-accent) 45%, transparent); }
 
 /* Tile C: Stat Bars */
-.u214-br {
+.bfeat-br {
     position: absolute;
     left: 10px;
     right: 10px;
@@ -221,7 +211,7 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
     align-items: flex-end;
     gap: 4px;
 }
-.u214-br i {
+.bfeat-br i {
     flex: 1;
     height: 100%;
     border-radius: 3px 3px 0 0;
@@ -231,10 +221,10 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
     transition: transform .5s cubic-bezier(.3, 1.5, .5, 1);
     transition-delay: calc(var(--i) * 45ms);
 }
-.u214-c.is-on .u214-br i { transform: scaleY(var(--h)); }
+.bfeat-c.is-on .bfeat-br i { transform: scaleY(var(--h)); }
 
 /* Tile D: Pulsing Shield */
-.u214-sh {
+.bfeat-sh {
     position: absolute;
     right: 10px;
     bottom: 9px;
@@ -242,8 +232,8 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
     height: 32px;
     color: #6366F1;
 }
-.u214-sh::before,
-.u214-sh::after {
+.bfeat-sh::before,
+.bfeat-sh::after {
     content: "";
     position: absolute;
     left: 50%;
@@ -255,20 +245,20 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
     border: 1.5px solid currentColor;
     opacity: 0;
 }
-.u214-d.is-on .u214-sh::before { animation: u214-p 1.4s ease-out infinite; }
-.u214-d.is-on .u214-sh::after { animation: u214-p 1.4s ease-out .7s infinite; }
-@keyframes u214-p {
+.bfeat-d.is-on .bfeat-sh::before { animation: bfeat-p 1.4s ease-out infinite; }
+.bfeat-d.is-on .bfeat-sh::after { animation: bfeat-p 1.4s ease-out .7s infinite; }
+@keyframes bfeat-p {
     0% { transform: scale(.6); opacity: .7; }
     100% { transform: scale(1.7); opacity: 0; }
 }
-.u214-sh svg {
+.bfeat-sh svg {
     position: relative;
     width: 100%;
     height: 100%;
 }
 
 /* Tile E: Integrations Logo Marquee */
-.u214-lg {
+.bfeat-lg {
     position: absolute;
     right: 0;
     top: 0;
@@ -280,20 +270,20 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
     mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
     overflow: hidden;
 }
-.u214-lt {
+.bfeat-lt {
     display: flex;
     gap: 7px;
-    animation: u214-m 10s linear infinite;
+    animation: bfeat-m 10s linear infinite;
     animation-play-state: paused;
 }
-.u214-e.is-on .u214-lt {
+.bfeat-e.is-on .bfeat-lt {
     animation-play-state: running;
     animation-duration: 3.8s;
 }
-@keyframes u214-m {
+@keyframes bfeat-m {
     to { transform: translateX(-50%); }
 }
-.u214-lt i {
+.bfeat-lt i {
     flex: none;
     height: 28px;
     padding: 0 10px;
@@ -309,42 +299,42 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .u214-t,
-    .u214-av i,
-    .u214-rs i,
-    .u214-br i {
+    .bfeat-t,
+    .bfeat-av i,
+    .bfeat-rs i,
+    .bfeat-br i {
         transition: none !important;
     }
-    .u214-lt,
-    .u214-d.is-on .u214-sh::before,
-    .u214-d.is-on .u214-sh::after {
+    .bfeat-lt,
+    .bfeat-d.is-on .bfeat-sh::before,
+    .bfeat-d.is-on .bfeat-sh::after {
         animation: none !important;
     }
 }
 </style>
 
-<div class="ux u214">
-    <div class="u214-hd">
+<div class="ux bfeat">
+    <div class="bfeat-hd">
         <small>TÍNH NĂNG CHÍNH</small>
         <h3>Quản lý thu chi ở một nơi</h3>
     </div>
-    <div class="u214-gd">
+    <div class="bfeat-gd">
         <!-- Tile A: Ngân sách tháng -->
-        <div class="u214-t u214-a" tabindex="0" role="region" aria-label="Ngân sách tháng">
+        <div class="bfeat-t bfeat-a" tabindex="0" role="region" aria-label="Ngân sách tháng">
             <b>Ngân sách tháng</b>
             <small>Cảnh báo khi dùng tới 80%</small>
-            <span class="u214-av" aria-hidden="true"><i></i><i></i><i></i></span>
-            <div class="u214-ty" aria-hidden="true">Ăn uống: 255.000 / 400.000 ₫</div>
+            <span class="bfeat-av" aria-hidden="true"><i></i><i></i><i></i></span>
+            <div class="bfeat-ty" aria-hidden="true">Ăn uống: 255.000 / 400.000 ₫</div>
         </div>
 
         <!-- Tile B: Tìm kiếm nhanh -->
-        <div class="u214-t u214-b" tabindex="0" role="region" aria-label="Tìm kiếm nhanh">
+        <div class="bfeat-t bfeat-b" tabindex="0" role="region" aria-label="Tìm kiếm nhanh">
             <b>Tìm kiếm</b>
-            <div class="u214-sb" aria-hidden="true">
+            <div class="bfeat-sb" aria-hidden="true">
                 <svg viewBox="0 0 12 12"><circle cx="5" cy="5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.6 7.6 10.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
                 <span>Tìm ghi chú...</span>
             </div>
-            <div class="u214-rs" aria-hidden="true">
+            <div class="bfeat-rs" aria-hidden="true">
                 <i style="--w:.92"></i>
                 <i style="--w:.7"></i>
                 <i style="--w:.82"></i>
@@ -353,16 +343,16 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
         </div>
 
         <!-- Tile C: Thống kê thu chi -->
-        <div class="u214-t u214-c" tabindex="0" role="region" aria-label="Thống kê thu chi">
+        <div class="bfeat-t bfeat-c" tabindex="0" role="region" aria-label="Thống kê thu chi">
             <b>Thu chi</b>
-            <div class="u214-br" aria-hidden="true"></div>
+            <div class="bfeat-br" aria-hidden="true"></div>
         </div>
 
         <!-- Tile D: Bảo mật tài chính -->
-        <div class="u214-t u214-d" tabindex="0" role="region" aria-label="Bảo mật tài chính">
+        <div class="bfeat-t bfeat-d" tabindex="0" role="region" aria-label="Bảo mật tài chính">
             <b>Bảo mật</b>
             <small>Mật khẩu mã hóa bcrypt</small>
-            <span class="u214-sh" aria-hidden="true">
+            <span class="bfeat-sh" aria-hidden="true">
                 <svg viewBox="0 0 30 34">
                     <path d="M15 2l11 4.5v8.5c0 8-5 13.5-11 16.5C9 28.5 4 23 4 15V6.5z" fill="currentColor" opacity=".18"/>
                     <path d="M15 2l11 4.5v8.5c0 8-5 13.5-11 16.5C9 28.5 4 23 4 15V6.5z" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -372,11 +362,11 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
         </div>
 
         <!-- Tile E: Nhiều ví -->
-        <div class="u214-t u214-e" tabindex="0" role="region" aria-label="Quản lý nhiều ví">
+        <div class="bfeat-t bfeat-e" tabindex="0" role="region" aria-label="Quản lý nhiều ví">
             <b>Nhiều ví tiền</b>
             <small>Chuyển tiền giữa các ví</small>
-            <div class="u214-lg" aria-hidden="true">
-                <div class="u214-lt"></div>
+            <div class="bfeat-lg" aria-hidden="true">
+                <div class="bfeat-lt"></div>
             </div>
         </div>
     </div>
@@ -386,11 +376,11 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#214
 (function () {
     var root = document.currentScript.previousElementSibling;
     if (!root) return;
-    var T = Array.prototype.slice.call(root.querySelectorAll('.u214-t'));
-    var ty = root.querySelector('.u214-ty');
-    var sb = root.querySelector('.u214-sb span');
-    var br = root.querySelector('.u214-br');
-    var lt = root.querySelector('.u214-lt');
+    var T = Array.prototype.slice.call(root.querySelectorAll('.bfeat-t'));
+    var ty = root.querySelector('.bfeat-ty');
+    var sb = root.querySelector('.bfeat-sb span');
+    var br = root.querySelector('.bfeat-br');
+    var lt = root.querySelector('.bfeat-lt');
     var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Khởi tạo 6 cột biểu đồ động

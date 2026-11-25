@@ -8,8 +8,7 @@ use App\Models\User;
 
 /**
  * Đăng ký, đăng nhập, đăng xuất — phụ trách: TV2 (feature/tai-khoan)
- * Đã có sẵn bản cơ bản để cả nhóm đăng nhập được khi làm module của mình.
- * TODO TV2 (FR-03): khóa đăng nhập 15 phút sau 5 lần sai (cột failed_attempts, locked_until đã có trong bảng users).
+ * Nhập sai mật khẩu 5 lần thì tạm khóa đăng nhập 15 phút (FR-03, cột failed_attempts và locked_until).
  */
 class AuthController extends Controller
 {
@@ -35,16 +34,32 @@ class AuthController extends Controller
         }
 
         $user = User::findByEmail($_POST['email']);
+
+        // Đang bị tạm khóa vì nhập sai nhiều lần: không kiểm tra mật khẩu nữa (FR-03)
+        if ($user && ($minutes = User::minutesLocked($user)) > 0) {
+            with_old($_POST);
+            flash('danger', "Bạn đã nhập sai mật khẩu quá nhiều lần. Vui lòng thử lại sau $minutes phút.");
+            redirect('dang-nhap');
+        }
+
         // Không nói rõ sai email hay sai mật khẩu, để kẻ gian không dò được email nào tồn tại
         if (!$user || !password_verify($_POST['password'], $user['password_hash'])) {
+            $message = 'Email hoặc mật khẩu không đúng.';
+            if ($user) {
+                $left = User::recordFailedLogin($user);
+                $message = $left === 0
+                    ? 'Bạn đã nhập sai ' . User::MAX_FAILED_ATTEMPTS . ' lần. Đăng nhập bị tạm khóa ' . User::LOCK_MINUTES . ' phút.'
+                    : $message . " Bạn còn $left lần thử.";
+            }
             with_old($_POST);
-            flash('danger', 'Email hoặc mật khẩu không đúng.');
+            flash('danger', $message);
             redirect('dang-nhap');
         }
         if ((int)$user['is_locked'] === 1) {
             flash('danger', 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.');
             redirect('dang-nhap');
         }
+        User::clearFailedLogins((int)$user['id']);
 
         Auth::login($user);
         flash('success', 'Chào ' . $user['full_name'] . '!');

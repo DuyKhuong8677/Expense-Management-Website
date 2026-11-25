@@ -39,6 +39,19 @@ class Transaction
         return [$sql, $params];
     }
 
+    /** Cách sắp xếp danh sách (FR-07). Chỉ nhận giá trị trong danh sách cho phép nên ghép vào SQL an toàn. */
+    public const SORTS = [
+        ''           => ['Mới nhất trước',   't.trans_date DESC, t.id DESC'],
+        'cu'         => ['Cũ nhất trước',    't.trans_date ASC, t.id ASC'],
+        'tien_giam'  => ['Số tiền giảm dần', 't.amount DESC, t.id DESC'],
+        'tien_tang'  => ['Số tiền tăng dần', 't.amount ASC, t.id ASC'],
+    ];
+
+    private static function orderBy(string $sort): string
+    {
+        return (self::SORTS[$sort] ?? self::SORTS[''])[1];
+    }
+
     /** Danh sách giao dịch có lọc + phân trang (FR-05, FR-06, FR-16) */
     public static function paginate(int $userId, array $filters, int $page): array
     {
@@ -57,7 +70,7 @@ class Transaction
              JOIN categories c ON c.id = t.category_id
              JOIN wallets w ON w.id = t.wallet_id
              WHERE $where
-             ORDER BY t.trans_date DESC, t.id DESC
+             ORDER BY " . self::orderBy($filters['sort'] ?? '') . "
              LIMIT " . self::PER_PAGE . " OFFSET $offset",
             $params
         );
@@ -115,7 +128,7 @@ class Transaction
              JOIN categories c ON c.id = t.category_id
              JOIN wallets w ON w.id = t.wallet_id
              WHERE $where
-             ORDER BY t.trans_date DESC, t.id DESC
+             ORDER BY " . self::orderBy($filters['sort'] ?? '') . "
              LIMIT 10000",
             $params
         );

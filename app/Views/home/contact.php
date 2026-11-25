@@ -10,13 +10,23 @@
                         <?= csrf_field() ?>
                         <div class="mb-3">
                             <label class="form-label" for="name">Họ và tên</label>
-                            <input class="form-control<?= has_error('name') ?>" id="name" name="name" value="<?= old('name') ?>" placeholder="VD: Nguyễn Văn A" required maxlength="100">
+                            <input class="form-control<?= has_error('name') ?>" id="name" name="name" value="<?= old('name', \App\Core\Auth::user()['full_name'] ?? '') ?>" placeholder="VD: Nguyễn Văn A" required maxlength="100">
                             <?= error_for('name') ?>
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="email">Địa chỉ email</label>
-                            <input class="form-control<?= has_error('email') ?>" id="email" name="email" type="email" value="<?= old('email') ?>" placeholder="name@example.com" required>
+                            <input class="form-control<?= has_error('email') ?>" id="email" name="email" type="email" value="<?= old('email', \App\Core\Auth::user()['email'] ?? '') ?>" placeholder="name@example.com" required>
                             <?= error_for('email') ?>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="rating">Bạn đánh giá website thế nào? <span class="text-muted fw-normal">(không bắt buộc)</span></label>
+                            <select class="form-select<?= has_error('rating') ?>" id="rating" name="rating">
+                                <option value="">Chưa đánh giá</option>
+                                <?php foreach ([5 => 'Rất tốt', 4 => 'Tốt', 3 => 'Bình thường', 2 => 'Chưa tốt', 1 => 'Tệ'] as $star => $text): ?>
+                                    <option value="<?= $star ?>"<?= (string)($_SESSION['old']['rating'] ?? '') === (string)$star ? ' selected' : '' ?>><?= $star ?> sao, <?= e($text) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <?= error_for('rating') ?>
                         </div>
                         <div class="mb-4">
                             <label class="form-label" for="content">Nội dung góp ý</label>

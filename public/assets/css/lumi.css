@@ -1,0 +1,357 @@
+/* Lumi, chú heo đất mascot. Điều khiển bằng public/assets/js/lumi.js */
+
+.lumi {
+    --lumi-line: #1F3B34;
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1040;
+    width: 104px;
+    user-select: none;
+    -webkit-user-select: none;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+[data-bs-theme="dark"] .lumi {
+    --lumi-line: #0B120F;
+}
+
+.lumi.is-ready {
+    opacity: 1;
+    transform: none;
+}
+
+/* Điện thoại: tránh đè lên thanh tab dưới */
+@media (max-width: 991.98px) {
+    .lumi {
+        width: 84px;
+        right: 12px;
+        bottom: 14px;
+    }
+
+    body:has(#bottomNav) .lumi {
+        bottom: calc(var(--bottom-nav-h, 92px) + 12px);
+    }
+}
+
+.lumi.is-hidden {
+    width: auto;
+}
+
+/* ---- Con heo ---- */
+.lumi-pig {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+    border-radius: 24px;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.lumi.is-dragging .lumi-pig {
+    cursor: grabbing;
+}
+
+.lumi-pig:focus-visible {
+    outline: 3px solid var(--c-primary);
+    outline-offset: 3px;
+}
+
+.lumi-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(3px 4px 0 rgba(31, 59, 52, 0.25));
+    transform-origin: 50% 100%;
+}
+
+.lumi-pupil {
+    transition: transform 0.12s ease-out;
+}
+
+.lumi-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.08s ease;
+}
+
+.lumi-eye-closed,
+.lumi-coin {
+    opacity: 0;
+}
+
+.lumi-tail {
+    transform-box: fill-box;
+    transform-origin: 0% 100%;
+}
+
+/* ---- Trạng thái ---- */
+.lumi.is-blink .lumi-eye {
+    transform: scaleY(0.08);
+}
+
+.lumi.is-sleep .lumi-eye,
+.lumi.is-happy .lumi-eye {
+    opacity: 0;
+}
+
+.lumi.is-sleep .lumi-eye-closed,
+.lumi.is-happy .lumi-eye-closed {
+    opacity: 1;
+}
+
+.lumi.is-dizzy .lumi-pupil {
+    animation: lumiSpinEyes 0.5s linear infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.lumi.is-feed .lumi-coin {
+    animation: lumiCoin 1s ease-in both;
+}
+
+.lumi-zzz {
+    position: absolute;
+    top: -6px;
+    right: 6px;
+    font-family: var(--font-serif, Georgia, serif);
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--c-text-muted);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.lumi-zzz small {
+    font-size: 0.7em;
+    margin-left: 1px;
+}
+
+.lumi.is-sleep .lumi-zzz {
+    opacity: 1;
+    animation: lumiZzz 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .lumi-svg {
+        animation: lumiBreathe 3.2s ease-in-out infinite;
+    }
+
+    .lumi.is-sleep .lumi-svg {
+        animation-duration: 5s;
+    }
+
+    .lumi-tail {
+        animation: lumiTail 1.6s ease-in-out infinite;
+    }
+
+    .lumi.is-hop .lumi-svg {
+        animation: lumiHop 0.6s cubic-bezier(0.3, 1.3, 0.5, 1);
+    }
+
+    .lumi.is-feed .lumi-svg,
+    .lumi.is-happy .lumi-svg {
+        animation: lumiHappy 1s ease-in-out;
+    }
+
+    .lumi.is-dizzy .lumi-svg {
+        animation: lumiDizzy 1.4s ease-in-out;
+    }
+
+    .lumi.is-dragging .lumi-svg {
+        animation: lumiDangle 0.5s ease-in-out infinite;
+    }
+
+    .lumi-pig:hover {
+        transform: scale(1.05);
+    }
+}
+
+/* ---- Bóng thoại ---- */
+.lumi-bubble {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 10px);
+    width: max-content;
+    max-width: min(260px, calc(100vw - 32px));
+    padding: 10px 14px;
+    background: var(--c-surface);
+    color: var(--c-text);
+    border: 1.5px solid var(--c-ink);
+    border-radius: var(--r-lg);
+    box-shadow: 3px 3px 0 var(--c-ink);
+    font-size: 13.5px;
+    line-height: 1.45;
+    animation: lumiBubbleIn 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.lumi-bubble::after {
+    content: "";
+    position: absolute;
+    right: 28px;
+    bottom: -8px;
+    width: 12px;
+    height: 12px;
+    background: var(--c-surface);
+    border-right: 1.5px solid var(--c-ink);
+    border-bottom: 1.5px solid var(--c-ink);
+    transform: rotate(45deg);
+}
+
+.lumi.bubble-left .lumi-bubble {
+    right: auto;
+    left: 0;
+}
+
+.lumi.bubble-left .lumi-bubble::after {
+    right: auto;
+    left: 28px;
+}
+
+.lumi.bubble-below .lumi-bubble {
+    bottom: auto;
+    top: calc(100% + 10px);
+}
+
+.lumi.bubble-below .lumi-bubble::after {
+    bottom: auto;
+    top: -8px;
+    transform: rotate(225deg);
+}
+
+.lumi-bubble[hidden] {
+    display: none;
+}
+
+/* ---- Nút nhỏ: tắt tiếng, thu nhỏ ---- */
+.lumi-tools {
+    position: absolute;
+    top: -6px;
+    left: -6px;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.lumi:hover .lumi-tools,
+.lumi:focus-within .lumi-tools {
+    opacity: 1;
+    transform: none;
+}
+
+@media (hover: none) {
+    .lumi-tools {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.lumi-tool,
+.lumi-restore {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1.5px solid var(--c-ink);
+    border-radius: 50%;
+    background: var(--c-surface);
+    color: var(--c-text);
+    font-size: 13px;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.lumi-tool:hover,
+.lumi-restore:hover {
+    background: var(--c-gold-tint);
+    transform: scale(1.12);
+}
+
+.lumi-restore {
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
+    color: var(--c-gold);
+    box-shadow: 2px 2px 0 var(--c-ink);
+}
+
+.lumi-restore[hidden],
+.lumi-tools[hidden],
+.lumi-pig[hidden] {
+    display: none;
+}
+
+/* ---- Chuyển động ---- */
+@keyframes lumiBreathe {
+    0%, 100% { transform: scale(1, 1); }
+    50% { transform: scale(1.025, 0.975); }
+}
+
+@keyframes lumiTail {
+    0%, 100% { transform: rotate(-8deg); }
+    50% { transform: rotate(10deg); }
+}
+
+@keyframes lumiHop {
+    0% { transform: translateY(0) scale(1.05, 0.9); }
+    35% { transform: translateY(-26px) scale(0.95, 1.08); }
+    65% { transform: translateY(0) scale(1.06, 0.92); }
+    100% { transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes lumiHappy {
+    0%, 100% { transform: rotate(0); }
+    20% { transform: translateY(-14px) rotate(-8deg); }
+    45% { transform: translateY(0) rotate(0); }
+    65% { transform: translateY(-10px) rotate(8deg); }
+    85% { transform: translateY(0) rotate(0); }
+}
+
+@keyframes lumiDizzy {
+    0% { transform: rotate(0); }
+    25% { transform: rotate(-14deg); }
+    50% { transform: rotate(12deg); }
+    75% { transform: rotate(-8deg); }
+    100% { transform: rotate(0); }
+}
+
+@keyframes lumiDangle {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+}
+
+@keyframes lumiSpinEyes {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes lumiCoin {
+    0% { opacity: 1; transform: translateY(-34px) rotate(0); }
+    55% { opacity: 1; transform: translateY(0) rotate(360deg); }
+    100% { opacity: 0; transform: translateY(10px) rotate(360deg) scale(0.4); }
+}
+
+@keyframes lumiZzz {
+    0% { opacity: 0; transform: translate(0, 6px) scale(0.8); }
+    40% { opacity: 1; }
+    100% { opacity: 0; transform: translate(10px, -16px) scale(1.15); }
+}
+
+@keyframes lumiBubbleIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}

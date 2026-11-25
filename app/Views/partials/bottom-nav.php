@@ -1,13 +1,5 @@
 <?php
-/**
- * Lucian UX/UI Prompt #041 · Notched bottom tab bar
- * MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#041
- *
- * Element: Notched bottom tab bar ("홈 파인 하단 탭 바")
- * ID: 041 · Category: Menus & Tabs · Tags: tab-bar, mobile, navigation, notch, indicator
- * What it does: A round button rises above the selected tab while the top edge of the bar dips
- * into a matching notch and slides along with it. The icon lifts up into the circle and the label appears below.
- */
+/** Thanh tab dưới cùng cho điện thoại. */
 
 $navTabs = [
     [
@@ -51,22 +43,21 @@ foreach ($navTabs as &$tabItem) {
 }
 unset($tabItem);
 ?>
-<!-- Lucian UX/UI Prompt #041 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#041 -->
-<nav class="ux u041" id="u041BottomNav" aria-label="Menu chính trên thiết bị di động">
-    <span class="u041-shadow" aria-hidden="true"></span>
-    <div class="u041-bar" aria-hidden="true"></div>
-    <span class="u041-bub<?= $hasActiveNav ? '' : ' is-hidden' ?>" aria-hidden="true"></span>
-    <ul class="u041-tabs" role="tablist" aria-label="Điều hướng chính">
+<nav class="ux bnav" id="bottomNav" aria-label="Menu chính trên thiết bị di động">
+    <span class="bnav-shadow" aria-hidden="true"></span>
+    <div class="bnav-bar" aria-hidden="true"></div>
+    <span class="bnav-bub<?= $hasActiveNav ? '' : ' is-hidden' ?>" aria-hidden="true"></span>
+    <ul class="bnav-tabs" role="tablist" aria-label="Điều hướng chính">
         <?php foreach ($navTabs as $idx => $t): ?>
             <li role="none">
-                <a class="u041-tab" 
+                <a class="bnav-tab" 
                    href="<?= $t['url'] ?>" 
                    role="tab" 
                    aria-selected="<?= $t['active'] ? 'true' : 'false' ?>" 
                    tabindex="<?= ($t['active'] || (!$hasActiveNav && $idx === 0)) ? '0' : '-1' ?>"
                    data-route="<?= $t['route'] ?>">
-                    <span class="u041-ic" aria-hidden="true"><?= $t['svg'] ?></span>
-                    <span class="u041-lab"><?= e($t['label']) ?></span>
+                    <span class="bnav-ic" aria-hidden="true"><?= $t['svg'] ?></span>
+                    <span class="bnav-lab"><?= e($t['label']) ?></span>
                 </a>
             </li>
         <?php endforeach; ?>
@@ -74,10 +65,10 @@ unset($tabItem);
 </nav>
 <script>
 (function () {
-    var root = document.getElementById('u041BottomNav');
+    var root = document.getElementById('bottomNav');
     if (!root) return;
-    var bub = root.querySelector('.u041-bub');
-    var tabs = Array.prototype.slice.call(root.querySelectorAll('.u041-tab'));
+    var bub = root.querySelector('.bnav-bub');
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('.bnav-tab'));
     if (!tabs.length) return;
 
     var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

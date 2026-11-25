@@ -1,4 +1,4 @@
-# Website quản lý chi tiêu cá nhân – Nhóm 4
+# Lumi: soi rõ từng khoản chi
 
 Đồ án môn Lập trình website, Đại học Giao thông vận tải TP.HCM (UTH).
 Người dùng ghi thu chi hằng ngày, quản lý nhiều ví, đặt ngân sách theo tháng và xem báo cáo bằng biểu đồ.

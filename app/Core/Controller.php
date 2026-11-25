@@ -77,11 +77,4 @@ class Controller
         return str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')
             || ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest';
     }
-
-    /** Hiển thị trang chờ cho chức năng chưa làm, ghi rõ ai phụ trách */
-    protected function placeholder(string $title, string $owner, string $branch, array $tasks): void
-    {
-        $this->requireLogin();
-        $this->view('placeholder', compact('title', 'owner', 'branch', 'tasks') + ['pageTitle' => $title]);
-    }
 }

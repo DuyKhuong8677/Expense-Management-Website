@@ -1,0 +1,4 @@
+# Chỉ cho phép ảnh, chặn mọi file chạy được
+<FilesMatch "\.(php|phtml|phar|html?|js)$">
+    Require all denied
+</FilesMatch>

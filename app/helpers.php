@@ -117,3 +117,12 @@ function active(string $path): string
     $path = trim($path, '/');
     return ($current === $path || ($path !== '' && strpos($current, $path . '/') === 0)) ? ' active' : '';
 }
+
+/** Nội dung bên trong vòng tròn avatar: ảnh đại diện nếu có, không thì chữ cái đầu của tên */
+function avatar_inner(?array $user): string
+{
+    if (!empty($user['avatar'])) {
+        return '<img src="' . e(url($user['avatar'])) . '" alt="" width="36" height="36">';
+    }
+    return e(mb_strtoupper(mb_substr($user['full_name'] ?? '?', 0, 1)));
+}

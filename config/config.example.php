@@ -5,7 +5,7 @@
  */
 return [
     'app' => [
-        'name'                    => 'Quản lý chi tiêu',
+        'name'                    => 'Lumi',
         'debug'                   => true,              // false khi đưa lên hosting
         'timezone'                => 'Asia/Ho_Chi_Minh',
         'session_timeout_minutes' => 30,                // NFR-10

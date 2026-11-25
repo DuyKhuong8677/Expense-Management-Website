@@ -30,6 +30,8 @@ $router->get('/dang-ky', [AuthController::class, 'showRegister']);
 $router->post('/dang-ky', [AuthController::class, 'register']);
 $router->post('/dang-xuat', [AuthController::class, 'logout']);
 $router->get('/tai-khoan', [AccountController::class, 'index']);
+$router->post('/tai-khoan', [AccountController::class, 'update']);
+$router->post('/tai-khoan/mat-khau', [AccountController::class, 'changePassword']);
 
 // ---- Tổng quan và báo cáo (TV5) ----
 $router->get('/tong-quan', [DashboardController::class, 'index']);
@@ -63,3 +65,11 @@ $router->post('/ngan-sach/{id}/xoa', [BudgetController::class, 'destroy']);
 
 // ---- Quản trị (TV2) ----
 $router->get('/admin', [AdminController::class, 'index']);
+$router->get('/admin/nguoi-dung', [AdminController::class, 'users']);
+$router->post('/admin/nguoi-dung/{id}/khoa', [AdminController::class, 'toggleLock']);
+$router->get('/admin/danh-muc', [AdminController::class, 'categories']);
+$router->post('/admin/danh-muc', [AdminController::class, 'storeCategory']);
+$router->post('/admin/danh-muc/{id}/sua', [AdminController::class, 'updateCategory']);
+$router->post('/admin/danh-muc/{id}/an', [AdminController::class, 'toggleCategory']);
+$router->get('/admin/gop-y', [AdminController::class, 'feedbacks']);
+$router->post('/admin/gop-y/{id}/trang-thai', [AdminController::class, 'setFeedbackStatus']);
