@@ -5,7 +5,8 @@
  *
  *   php database/demo_seed.php        (XAMPP: C:\xampp\php\php.exe database/demo_seed.php)
  *
- * Tài khoản: demo@chitieu.local / Demo@123. Chạy lại sẽ xóa và tạo lại tài khoản demo.
+ * Tài khoản: demo@chitieu.local / Demo@123, thêm binh@, chi@, dung@, mai@chitieu.local (cùng mật khẩu Demo@123).
+ * Chạy lại sẽ xóa và tạo lại toàn bộ các tài khoản này cùng bạn bè, chuyến đi của họ.
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -18,12 +19,17 @@ $_SERVER['REQUEST_URI'] = '/';
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 use App\Core\Database;
+use App\Models\Trip;
 use App\Models\User;
 
 $email = 'demo@chitieu.local';
-Database::query('DELETE FROM transactions WHERE user_id IN (SELECT id FROM users WHERE email = ?)', [$email]);
-Database::query('DELETE FROM transfers WHERE user_id IN (SELECT id FROM users WHERE email = ?)', [$email]);
-Database::query('DELETE FROM users WHERE email = ?', [$email]);
+
+// Xóa sạch tài khoản demo và 4 bạn demo (kéo theo bạn bè, chuyến đi, góp quỹ, khoản chi nhờ ON DELETE CASCADE)
+$demoEmails = [$email, 'binh@chitieu.local', 'chi@chitieu.local', 'dung@chitieu.local', 'mai@chitieu.local'];
+$in = implode(',', array_fill(0, count($demoEmails), '?'));
+Database::query("DELETE FROM transactions WHERE user_id IN (SELECT id FROM users WHERE email IN ($in))", $demoEmails);
+Database::query("DELETE FROM transfers WHERE user_id IN (SELECT id FROM users WHERE email IN ($in))", $demoEmails);
+Database::query("DELETE FROM users WHERE email IN ($in)", $demoEmails);
 
 $userId = User::register('Nguyễn Minh An', $email, 'Demo@123');
 $cash = (int)Database::fetch('SELECT id FROM wallets WHERE user_id = ?', [$userId])['id'];
@@ -92,4 +98,58 @@ foreach (['Ăn uống' => 400000, 'Mua sắm' => 300000, 'Đi lại' => 500000, 
     );
 }
 
+// ---- Bạn bè và chuyến đi nhóm ----
+$friendIds = [];
+foreach ([
+    'binh' => 'Trần Văn Bình',
+    'chi'  => 'Lê Thị Chi',
+    'dung' => 'Phạm Anh Dũng',
+    'mai'  => 'Hoàng Thu Mai',
+] as $key => $fullName) {
+    $friendIds[$key] = User::register($fullName, "$key@chitieu.local", 'Demo@123');
+}
+
+// An đã là bạn của Bình, Chi, Dũng; Mai gửi lời mời kết bạn cho An (đang chờ)
+foreach (['binh', 'chi', 'dung'] as $key) {
+    Database::insert(
+        "INSERT INTO friendships (requester_id, addressee_id, status, responded_at) VALUES (?, ?, 'accepted', NOW())",
+        [$userId, $friendIds[$key]]
+    );
+}
+Database::insert('INSERT INTO friendships (requester_id, addressee_id) VALUES (?, ?)', [$friendIds['mai'], $userId]);
+
+// Chuyến "Đà Lạt 3 ngày 2 đêm": An trưởng đoàn, 4 người, chưa chốt
+$ids = ['an' => $userId] + $friendIds;
+$dalat = Trip::create($userId, 'Đà Lạt 3 ngày 2 đêm', date('Y-m-d', strtotime('-6 days')), date('Y-m-d', strtotime('-4 days')));
+foreach (['binh', 'chi', 'dung'] as $key) {
+    Trip::addMember($dalat, $ids[$key], 'joined', $userId);
+}
+foreach (['an', 'binh', 'chi', 'dung'] as $key) {
+    Trip::addContribution($dalat, $ids[$key], 1000000, 'Góp quỹ đầu chuyến', $ids[$key]);
+}
+$everyone = [$ids['an'], $ids['binh'], $ids['chi'], $ids['dung']];
+$day = fn (int $ago) => date('Y-m-d', strtotime("-$ago days"));
+// [ai trả (null = quỹ chung), số tiền, nội dung, số ngày trước, danh sách người cùng chịu]
+$tripExpenses = [
+    [null,           600000, 'Thuê xe máy 3 ngày',          6, $everyone],
+    [null,           480000, 'Vé tham quan Thung lũng Tình yêu', 5, $everyone],
+    [null,           520000, 'Ăn tối chợ đêm',               5, $everyone],
+    [$ids['binh'],   240000, 'Cà phê view đồi (Bình trả)',   5, $everyone],
+    [$ids['chi'],    450000, 'Lẩu gà lá é (Chi trả, 3 người)', 4, [$ids['an'], $ids['chi'], $ids['dung']]],
+    [$ids['an'],     300000, 'An mời cả nhóm ăn sáng',       4, [$ids['binh'], $ids['chi'], $ids['dung']]],
+];
+foreach ($tripExpenses as [$paidBy, $amount, $note, $ago, $shareIds]) {
+    Trip::addExpense($dalat, $paidBy, $amount, $note, $day($ago), $paidBy ?? $userId, $shareIds);
+}
+
+// Chuyến "Vũng Tàu cuối tuần" do Mai tạo, mời An. An chưa là bạn của Mai nên phải đồng ý ở Thông báo
+$vungtau = Trip::create(
+    $friendIds['mai'],
+    'Vũng Tàu cuối tuần',
+    date('Y-m-d', strtotime('next saturday')),
+    date('Y-m-d', strtotime('next sunday'))
+);
+Trip::addMember($vungtau, $userId, 'invited', $friendIds['mai']);
+
 echo "Đã tạo tài khoản demo: $email / Demo@123 với " . count($rows) . " giao dịch.\n";
+echo "Đã tạo 4 bạn demo (binh, chi, dung, mai @chitieu.local / Demo@123), 2 chuyến đi và 1 lời mời kết bạn.\n";

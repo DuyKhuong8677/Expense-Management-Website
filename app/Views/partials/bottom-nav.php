@@ -15,10 +15,10 @@ $navTabs = [
         'svg'   => '<svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
     ],
     [
-        'route' => 'ngan-sach',
-        'url'   => url('ngan-sach'),
-        'label' => 'Ngân sách',
-        'svg'   => '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>',
+        'route' => 'chuyen-di',
+        'url'   => url('chuyen-di'),
+        'label' => 'Chuyến đi',
+        'svg'   => '<svg viewBox="0 0 24 24"><path d="M21.5 3 2.5 10.5l7 3 3 7z"/><path d="M21.5 3 9.5 13.5"/></svg>',
     ],
     [
         'route' => 'bao-cao',

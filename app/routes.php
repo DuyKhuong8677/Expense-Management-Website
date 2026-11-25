@@ -12,9 +12,12 @@ use App\Controllers\AuthController;
 use App\Controllers\BudgetController;
 use App\Controllers\CategoryController;
 use App\Controllers\DashboardController;
+use App\Controllers\FriendController;
 use App\Controllers\HomeController;
+use App\Controllers\NotificationController;
 use App\Controllers\ReportController;
 use App\Controllers\TransactionController;
+use App\Controllers\TripController;
 use App\Controllers\WalletController;
 
 // ---- Trang công khai (TV6) ----
@@ -73,3 +76,23 @@ $router->post('/admin/danh-muc/{id}/sua', [AdminController::class, 'updateCatego
 $router->post('/admin/danh-muc/{id}/an', [AdminController::class, 'toggleCategory']);
 $router->get('/admin/gop-y', [AdminController::class, 'feedbacks']);
 $router->post('/admin/gop-y/{id}/trang-thai', [AdminController::class, 'setFeedbackStatus']);
+
+// ---- Bạn bè, thông báo, chuyến đi nhóm ----
+$router->get('/ban-be', [FriendController::class, 'index']);
+$router->post('/ban-be', [FriendController::class, 'invite']);
+$router->post('/ban-be/{id}/dong-y', [FriendController::class, 'accept']);
+$router->post('/ban-be/{id}/xoa', [FriendController::class, 'remove']);
+$router->get('/thong-bao', [NotificationController::class, 'index']);
+$router->get('/chuyen-di', [TripController::class, 'index']);
+$router->post('/chuyen-di', [TripController::class, 'store']);
+$router->get('/chuyen-di/{id}', [TripController::class, 'show']);
+$router->post('/chuyen-di/{id}/thanh-vien', [TripController::class, 'addMember']);
+$router->post('/chuyen-di/{id}/gop-quy', [TripController::class, 'addContribution']);
+$router->post('/chuyen-di/{id}/khoan-chi', [TripController::class, 'addExpense']);
+$router->post('/chuyen-di/{id}/chot', [TripController::class, 'settle']);
+$router->post('/chuyen-di/{id}/xoa', [TripController::class, 'destroy']);
+$router->post('/chuyen-di/thanh-vien/{id}/xoa', [TripController::class, 'removeMember']);
+$router->post('/chuyen-di/khoan-chi/{id}/xoa', [TripController::class, 'deleteExpense']);
+$router->post('/chuyen-di/gop-quy/{id}/xoa', [TripController::class, 'deleteContribution']);
+$router->post('/chuyen-di/loi-moi/{id}/dong-y', [TripController::class, 'acceptInvite']);
+$router->post('/chuyen-di/loi-moi/{id}/tu-choi', [TripController::class, 'declineInvite']);

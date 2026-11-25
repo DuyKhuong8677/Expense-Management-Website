@@ -126,3 +126,16 @@ function avatar_inner(?array $user): string
     }
     return e(mb_strtoupper(mb_substr($user['full_name'] ?? '?', 0, 1)));
 }
+
+/** Số đỏ trên chuông thông báo: lời mời kết bạn + lời mời vào chuyến đang chờ người đăng nhập trả lời */
+function notification_count(): int
+{
+    static $count = null;
+    if ($count === null) {
+        $userId = \App\Core\Auth::id();
+        $count = $userId === null
+            ? 0
+            : \App\Models\Friendship::countIncoming($userId) + \App\Models\Trip::countInvitations($userId);
+    }
+    return $count;
+}

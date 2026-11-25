@@ -29,6 +29,7 @@ class TransactionController extends Controller
     private function filtersFromQuery(): array
     {
         // Tháng đang xem: ?thang=2026-11, mặc định tháng hiện tại
+        $sortKey = (string)($_GET['sx'] ?? '');
         $month = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $_GET['thang'] ?? '') ? $_GET['thang'] : date('Y-m');
         return [$month, [
             'from'        => $month . '-01',
@@ -37,7 +38,7 @@ class TransactionController extends Controller
             'category_id' => (int)($_GET['danh_muc'] ?? 0),
             'wallet_id'   => (int)($_GET['vi'] ?? 0),
             'q'           => mb_substr(trim($_GET['q'] ?? ''), 0, 100),
-            'sort'        => array_key_exists($_GET['sx'] ?? '', Transaction::SORTS) ? $_GET['sx'] : '',
+            'sort'        => array_key_exists($sortKey, Transaction::SORTS) ? $sortKey : '',
         ]];
     }
 

@@ -66,6 +66,7 @@ Không có Apache? Chạy tạm bằng server có sẵn của PHP: `php -S local
 | TV4 | Ví, danh mục, ngân sách | `feature/vi-ngan-sach` |
 | TV5 | Tổng quan, báo cáo, xuất CSV | `feature/bao-cao` |
 | TV6 | Giao diện chung, trang công khai, SEO | `feature/giao-dien` |
+| Nhóm | Bạn bè, thông báo, chuyến đi nhóm | `feature/chuyen-di` |
 
 Mỗi module đã có controller và trang chờ ghi rõ việc cần làm (đăng nhập rồi bấm vào menu để xem).
 
@@ -127,7 +128,7 @@ storage/logs/    log lỗi PHP
 **Dữ liệu**
 - Số tiền lưu dạng số nguyên VNĐ (`BIGINT`), kiểm tra bằng luật `money` của `Validator`.
 - Ngày trong JS: dùng `todayISO()`, **không** dùng `new Date().toISOString()` (bị lùi 1 ngày do múi giờ).
-- Cần thêm/sửa bảng: tạo file migration mới số tiếp theo (`009_add_xxx.sql`). Không sửa file đã merge.
+- Cần thêm/sửa bảng: tạo file migration mới số tiếp theo (`010_add_xxx.sql`). Không sửa file đã merge.
 
 **Giao diện** (theo tài liệu Quy tắc thiết kế)
 - Màu, cỡ chữ, bo góc, khoảng cách: chỉ dùng biến trong `public/assets/css/variables.css`.
@@ -168,5 +169,13 @@ public function index(): void
 | `transfers` | Chuyển tiền giữa hai ví |
 | `budgets` | Ngân sách theo tháng, duy nhất theo `(user_id, category_id, year, month)` |
 | `feedbacks` | Góp ý từ trang Liên hệ |
+| `friendships` | Kết bạn: một dòng cho mỗi cặp, `requester_id` mời `addressee_id`, trạng thái `pending`/`accepted` |
+| `trips` | Chuyến đi nhóm: trưởng đoàn (`owner_id`), ngày đi/về, trạng thái `open`/`settled` |
+| `trip_members` | Thành viên chuyến: `invited` (chờ đồng ý) hoặc `joined`; `transaction_id` là giao dịch chi cá nhân tạo khi chốt chuyến |
+| `trip_contributions` | Góp quỹ chung: ai góp bao nhiêu |
+| `trip_expenses` | Khoản chi của chuyến; `paid_by` NULL = trả từ quỹ chung |
+| `trip_expense_shares` | Phần mỗi người phải chịu trong một khoản chi (tổng các phần = số tiền khoản chi) |
+
+**Chuyến đi nhóm:** chênh lệch của mỗi người = góp quỹ + tự trả − phải chịu; quỹ còn dư nằm ở trưởng đoàn nên được trừ vào chênh lệch của trưởng đoàn (tổng chênh lệch cả nhóm luôn bằng 0). Khi chốt chuyến, mỗi người có phần phải chịu > 0 được tạo một giao dịch chi (danh mục mặc định "Du lịch") trong ví đang dùng đầu tiên của họ.
 
 Xóa sạch và tạo lại CSDL trên máy mình: `php database/migrate.php --fresh`.

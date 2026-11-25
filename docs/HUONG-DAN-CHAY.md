@@ -80,11 +80,11 @@ C:\xampp\php\php.exe database/demo_seed.php
 ```
 
 **Đúng khi:**
-- Lệnh thứ nhất in ra 8 dòng `Đã chạy: 001_create_users.sql` … `008_seed_defaults.sql`, rồi `Xong, chạy 8 migration.`
-- Lệnh thứ hai in ra `Đã tạo tài khoản demo: demo@chitieu.local / Demo@123 với 29 giao dịch.`
+- Lệnh thứ nhất in ra các dòng `Đã chạy: 001_create_users.sql` … `009_create_friends_trips.sql`, rồi `Xong, chạy 9 migration.` (nếu máy bạn đã chạy 001 đến 008 từ trước thì chỉ thấy 1 dòng `009`)
+- Lệnh thứ hai in ra `Đã tạo tài khoản demo: demo@chitieu.local / Demo@123 với 29 giao dịch.` và dòng `Đã tạo 4 bạn demo ... 2 chuyến đi và 1 lời mời kết bạn.`
 
-`migrate.php` tạo CSDL `expense_management`, 7 bảng, danh mục mặc định và tài khoản admin.
-`demo_seed.php` tạo một tài khoản có sẵn ví, giao dịch, ngân sách để thử cho nhanh. Chạy lại lệnh này lúc nào cũng được, nó sẽ xóa và tạo lại tài khoản demo.
+`migrate.php` tạo CSDL `expense_management`, 13 bảng, danh mục mặc định và tài khoản admin.
+`demo_seed.php` tạo một tài khoản có sẵn ví, giao dịch, ngân sách, cùng 4 bạn demo và 2 chuyến đi nhóm để thử cho nhanh. Chạy lại lệnh này lúc nào cũng được, nó sẽ xóa và tạo lại toàn bộ các tài khoản demo.
 
 ---
 
@@ -95,9 +95,13 @@ Vào trình duyệt, mở: **http://localhost/Expense-Management-Website/**
 | Tài khoản | Email | Mật khẩu |
 | --- | --- | --- |
 | Người dùng có dữ liệu mẫu | `demo@chitieu.local` | `Demo@123` |
+| Bạn của An (demo) | `binh@chitieu.local`, `chi@chitieu.local`, `dung@chitieu.local` | `Demo@123` |
+| Có lời mời kết bạn gửi cho An, và là trưởng đoàn chuyến Vũng Tàu | `mai@chitieu.local` | `Demo@123` |
 | Quản trị | `admin@chitieu.local` | `Admin@123` |
 
 **Đúng khi:** đăng nhập bằng tài khoản demo thì vào trang **Tổng quan** có số liệu và biểu đồ. Bấm thử Giao dịch, Ví, Danh mục, Ngân sách, Báo cáo ở menu trái.
+
+**Thử chuyến đi nhóm:** đăng nhập `demo@` (An) rồi vào **Chuyến đi** → "Đà Lạt 3 ngày 2 đêm" để xem quỹ chung, khoản chi và bảng chia tiền (bấm Chốt chuyến sẽ ghi phần chi vào Giao dịch của từng người; chạy lại `demo_seed.php` để làm lại). Chuông trên header của An có số đỏ 2: lời mời kết bạn của Mai và lời mời vào chuyến "Vũng Tàu cuối tuần". Đăng nhập `binh@`, `chi@`, `dung@` hoặc `mai@` (cùng mật khẩu) để thử từ phía các thành viên khác.
 
 Muốn xem dữ liệu trong CSDL: mở **http://localhost/phpmyadmin**, bấm `expense_management` ở cột trái.
 
@@ -160,7 +164,7 @@ Rồi lên trang GitHub của repo, bấm **Compare & pull request** để mở 
 | Giao diện trang | `app/Views/<module>/index.php` |
 | Màu, cỡ chữ | `public/assets/css/variables.css` (chỉ dùng biến có sẵn) |
 | JavaScript của trang | `public/assets/js/<module>.js` |
-| Thêm hoặc sửa bảng | Tạo file mới `database/migrations/009_....sql`, **không sửa file đã có** |
+| Thêm hoặc sửa bảng | Tạo file mới `database/migrations/010_....sql`, **không sửa file đã có** |
 
 Quy ước code chi tiết (bảo mật, số tiền, giao diện) xem trong `README.md`, mục 4.
 

@@ -15,7 +15,7 @@ class Category
         'tag', 'fork-knife', 'coffee', 'bus', 'car', 'gas-pump', 'book-open', 'graduation-cap',
         'house', 'lightning', 'receipt', 'shopping-bag', 't-shirt', 'film-slate', 'game-controller',
         'heartbeat', 'first-aid', 'gift', 'airplane', 'paw-print', 'phone', 'wifi-high',
-        'money', 'briefcase', 'piggy-bank', 'trend-up', 'hand-coins', 'dots-three-circle',
+        'airplane-tilt', 'money', 'briefcase', 'piggy-bank', 'trend-up', 'hand-coins', 'dots-three-circle',
     ];
 
     /** Danh mục dùng được của một người, sắp theo loại rồi theo tên */

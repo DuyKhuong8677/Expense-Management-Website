@@ -591,3 +591,43 @@ h1, h2, h3, .h1, .h2, .h3, .h4,
     font-size: 20px;
     letter-spacing: -0.01em;
 }
+
+/* ---- Chuông thông báo ---- */
+.bell-btn {
+    position: relative;
+    overflow: visible;
+}
+
+.bell-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border: 1.5px solid var(--c-ink);
+    border-radius: var(--r-full);
+    background: #D6404F;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 15px;
+    text-align: center;
+}
+
+/* ---- Chuyến đi: bảng chia tiền và danh sách không tràn ngang trên điện thoại ---- */
+.app-content .min-w-0 {
+    min-width: 0;
+}
+
+/* Ô số tiền trong bảng phải giữ kiểu table-cell, không để .money biến thành inline-block làm vỡ hàng */
+td.money,
+th.money {
+    display: table-cell;
+}
+
+/* Cột dạng d-grid không được nới rộng theo nội dung bên trong (bảng, chữ dài), nếu không trang tràn ngang trên điện thoại */
+.app-content .d-grid {
+    grid-template-columns: minmax(0, 1fr);
+}

@@ -84,6 +84,20 @@ $noindex = true;
                 </nav>
             </div>
 
+            <div class="nav-section">
+                <span class="nav-group">NHÓM</span>
+                <nav class="nav flex-column gap-1">
+                    <a class="nav-link<?= active('chuyen-di') ?>" href="<?= url('chuyen-di') ?>" data-tooltip="Chuyến đi">
+                        <i class="ph ph-airplane-tilt" aria-hidden="true"></i>
+                        <span class="nav-label">Chuyến đi</span>
+                    </a>
+                    <a class="nav-link<?= active('ban-be') ?>" href="<?= url('ban-be') ?>" data-tooltip="Bạn bè">
+                        <i class="ph ph-users-three" aria-hidden="true"></i>
+                        <span class="nav-label">Bạn bè</span>
+                    </a>
+                </nav>
+            </div>
+
             <?php if (Auth::isAdmin()): ?>
                 <div class="nav-section">
                     <span class="nav-group">QUẢN TRỊ</span>
@@ -149,6 +163,16 @@ $noindex = true;
                 <!-- Nút chính duy nhất trên màn hình (CL-06). TV3 gắn hộp thoại thêm giao dịch vào nút này. -->
                 <a class="btn btn-primary" href="<?= url('giao-dich?them=1') ?>" id="btnAddTransaction">
                     <i class="ph ph-plus" aria-hidden="true"></i><span class="btn-add-label"> Thêm giao dịch</span>
+                </a>
+
+                <!-- Chuông thông báo: số đỏ = lời mời kết bạn + lời mời vào chuyến đang chờ -->
+                <?php $notifyCount = notification_count(); ?>
+                <a class="btn btn-outline-secondary btn-icon-sm bell-btn<?= active('thong-bao') ?>" href="<?= url('thong-bao') ?>"
+                   aria-label="Thông báo<?= $notifyCount ? ', ' . $notifyCount . ' mới' : '' ?>" title="Thông báo">
+                    <i class="ph ph-bell" aria-hidden="true"></i>
+                    <?php if ($notifyCount > 0): ?>
+                        <span class="bell-badge" aria-hidden="true"><?= $notifyCount > 9 ? '9+' : $notifyCount ?></span>
+                    <?php endif; ?>
                 </a>
 
                 <!-- Công tắc bầu trời Ngày / Đêm Compact -->
