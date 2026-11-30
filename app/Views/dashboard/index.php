@@ -39,7 +39,7 @@ $chart = [
                     <span class="stat-label mb-0">Thu tháng này</span>
                     <span class="stat-icon-badge text-success bg-success-subtle"><i class="ph ph-arrow-up-right" aria-hidden="true"></i></span>
                 </div>
-                <div class="money money-income fs-3 fw-bold">+<?= money($totals['income']) ?></div>
+                <div class="money money-income fs-3 fw-bold"><?= money_signed($totals['income'], '+') ?></div>
                 <div class="text-muted small mt-2">Thu nhập ghi nhận</div>
             </div>
         </div>
@@ -51,7 +51,7 @@ $chart = [
                     <span class="stat-label mb-0">Chi tháng này</span>
                     <span class="stat-icon-badge text-danger bg-danger-subtle"><i class="ph ph-arrow-down-right" aria-hidden="true"></i></span>
                 </div>
-                <div class="money money-expense fs-3 fw-bold">−<?= money($totals['expense']) ?></div>
+                <div class="money money-expense fs-3 fw-bold"><?= money_signed($totals['expense'], '−') ?></div>
                 <div class="text-muted small mt-2">Tổng các khoản chi</div>
             </div>
         </div>
@@ -64,7 +64,7 @@ $chart = [
                     <span class="stat-icon-badge"><i class="ph ph-scales" aria-hidden="true"></i></span>
                 </div>
                 <div class="money fs-3 fw-bold <?= $diff < 0 ? 'money-expense' : 'money-income' ?>">
-                    <?= $diff < 0 ? '−' : '+' ?><?= money(abs($diff)) ?>
+                    <?= money_signed(abs($diff), $diff < 0 ? '−' : '+') ?>
                 </div>
                 <div class="text-muted small mt-2"><span>Thu trừ chi tháng</span> <?= date('m') ?></div>
             </div>

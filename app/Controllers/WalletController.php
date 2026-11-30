@@ -70,6 +70,11 @@ class WalletController extends Controller
             flash('danger', 'Không tìm thấy ví để ẩn.');
             redirect('vi');
         }
+        // Phải còn ít nhất một ví đang dùng, nếu không sẽ không thêm được giao dịch
+        if (Wallet::visibleCount((int)$user['id']) <= 1) {
+            flash('warning', 'Không thể ẩn ví cuối cùng. Hãy thêm ví khác trước khi ẩn ví này.');
+            redirect('vi');
+        }
 
         Wallet::hide($id, (int)$user['id']);
         flash('success', 'Đã ẩn ví "' . $wallet['name'] . '". Giao dịch cũ của ví vẫn được giữ nguyên.');

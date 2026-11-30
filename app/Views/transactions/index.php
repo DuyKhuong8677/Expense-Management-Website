@@ -79,7 +79,7 @@ $back = 'giao-dich?' . http_build_query($query + ['trang' => $result['page']]);
                     <span class="stat-label mb-0">Tổng thu</span>
                     <span class="stat-icon-badge text-success bg-success-subtle"><i class="ph ph-arrow-up-right" aria-hidden="true"></i></span>
                 </div>
-                <div class="money money-income fs-4 fw-semibold mt-1">+<?= money($totals['income']) ?></div>
+                <div class="money money-income fs-4 fw-semibold mt-1"><?= money_signed($totals['income'], '+') ?></div>
                 <div class="text-muted small mt-2">Tổng thu theo bộ lọc</div>
             </div>
         </div>
@@ -91,7 +91,7 @@ $back = 'giao-dich?' . http_build_query($query + ['trang' => $result['page']]);
                     <span class="stat-label mb-0">Tổng chi</span>
                     <span class="stat-icon-badge text-danger bg-danger-subtle"><i class="ph ph-arrow-down-right" aria-hidden="true"></i></span>
                 </div>
-                <div class="money money-expense fs-4 fw-semibold mt-1">−<?= money($totals['expense']) ?></div>
+                <div class="money money-expense fs-4 fw-semibold mt-1"><?= money_signed($totals['expense'], '−') ?></div>
                 <div class="text-muted small mt-2">Tổng chi theo bộ lọc</div>
             </div>
         </div>

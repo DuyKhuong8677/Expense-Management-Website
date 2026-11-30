@@ -43,11 +43,12 @@ class Category
     }
 
     /** Lấy một danh mục nếu người dùng được phép dùng nó, ngược lại trả về null */
-    public static function findForUser(int $id, int $userId): ?array
+    /** Danh mục dùng được của người dùng. $includeHidden = true khi sửa giao dịch cũ của danh mục đã ẩn */
+    public static function findForUser(int $id, int $userId, bool $includeHidden = false): ?array
     {
         return Database::fetch(
             'SELECT id, user_id, name, type, icon FROM categories
-             WHERE id = ? AND (user_id IS NULL OR user_id = ?) AND is_hidden = 0',
+             WHERE id = ? AND (user_id IS NULL OR user_id = ?)' . ($includeHidden ? '' : ' AND is_hidden = 0'),
             [$id, $userId]
         );
     }

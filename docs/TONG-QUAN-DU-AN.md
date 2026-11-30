@@ -4,7 +4,7 @@
 
 Lumi là website quản lý thu chi cá nhân, được xây dựng cho đồ án môn Lập trình website tại Đại học Giao thông vận tải TP.HCM. Ứng dụng giúp người dùng ghi nhận thu nhập và chi tiêu, quản lý nhiều ví, lập ngân sách theo tháng và theo dõi tình hình tài chính qua dashboard và biểu đồ.
 
-Ngoài phần tài chính cá nhân, dự án còn có tài khoản quản trị, kết bạn, thông báo, chuyến đi nhóm, trò chuyện và đăng nhập bằng Google/Facebook.
+Ngoài phần tài chính cá nhân, dự án còn có tài khoản quản trị, kết bạn, thông báo, chuyến đi nhóm, trò chuyện và đăng nhập bằng Google.
 
 ## 2. Công nghệ
 
@@ -30,7 +30,7 @@ Request đi qua `public/index.php`, nạp `app/bootstrap.php`, đăng ký route 
 | `app/routes.php` | Khai báo URL và controller/action |
 | `app/helpers.php` | Hàm dùng chung như escape HTML, URL, tiền, ngày và flash message |
 | `config/` | Cấu hình ứng dụng, MySQL và thông tin OAuth; file cấu hình thật không được commit |
-| `database/migrations/` | 11 migration SQL được chạy theo thứ tự |
+| `database/migrations/` | 12 migration SQL được chạy theo thứ tự |
 | `database/migrate.php` | Tạo CSDL, chạy migration, xem trạng thái hoặc tạo lại CSDL |
 | `database/demo_seed.php` | Tạo dữ liệu mẫu để chạy thử |
 | `public/assets/` | CSS, JavaScript và hình ảnh tĩnh |
@@ -42,7 +42,7 @@ Request đi qua `public/index.php`, nạp `app/bootstrap.php`, đăng ký route 
 ### Tài chính cá nhân
 
 - Đăng ký, đăng nhập, đăng xuất; giới hạn thử mật khẩu sai và tạm khóa sau nhiều lần sai.
-- Hồ sơ cá nhân, ảnh đại diện, đổi mật khẩu và liên kết tài khoản Google/Facebook.
+- Hồ sơ cá nhân, ảnh đại diện, đổi mật khẩu và liên kết tài khoản Google.
 - Ghi, sửa, xóa, lọc và sắp xếp giao dịch thu/chi; danh sách có phân trang.
 - Quản lý nhiều ví, số dư ban đầu, ẩn/hiện ví và chuyển tiền giữa các ví.
 - Danh mục thu/chi mặc định và danh mục riêng; danh mục đã được sử dụng được giữ lại bằng cách ẩn thay vì xóa.
@@ -57,7 +57,7 @@ Request đi qua `public/index.php`, nạp `app/bootstrap.php`, đăng ký route 
 ### Cộng tác và quản trị
 
 - Gửi/chấp nhận lời mời kết bạn và xem thông báo liên quan.
-- Tạo chuyến đi nhóm, thêm thành viên, ghi góp quỹ/khoản chi, phân bổ phần chi và chốt chuyến để ghi nhận phần chi cá nhân.
+- Tạo chuyến đi nhóm, thêm thành viên, ghi góp quỹ/khoản chi, phân bổ phần chi và chốt chuyến để ghi nhận phần chi cá nhân; báo đã trả tiền lại và người nhận xác nhận.
 - Chat đôi với bạn bè và chat nhóm; tải tin nhắn mới theo cơ chế polling.
 - Admin quản lý người dùng, trạng thái khóa, danh mục mặc định và góp ý; trang thống kê không hiển thị giao dịch chi tiết của người dùng.
 - Trang công khai gồm trang chủ, hướng dẫn và liên hệ/góp ý.
@@ -70,7 +70,7 @@ Các migration tạo nhóm bảng sau:
 | --- | --- |
 | Tài khoản và tài chính | `users`, `wallets`, `categories`, `transactions`, `transfers`, `budgets` |
 | Góp ý | `feedbacks` |
-| Bạn bè và chuyến đi | `friendships`, `trips`, `trip_members`, `trip_contributions`, `trip_expenses`, `trip_expense_shares` |
+| Bạn bè và chuyến đi | `friendships`, `trips`, `trip_members`, `trip_contributions`, `trip_expenses`, `trip_expense_shares`, `trip_repayments` |
 | Nhắn tin | `conversations`, `conversation_members`, `messages` |
 | Đăng nhập xã hội | `social_accounts` |
 

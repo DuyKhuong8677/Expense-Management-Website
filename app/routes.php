@@ -27,6 +27,8 @@ $router->get('/', [HomeController::class, 'index']);
 $router->get('/huong-dan', [HomeController::class, 'guide']);
 $router->get('/lien-he', [HomeController::class, 'contact']);
 $router->post('/lien-he', [HomeController::class, 'sendContact']);
+$router->get('/robots.txt', [HomeController::class, 'robots']);
+$router->get('/sitemap.xml', [HomeController::class, 'sitemap']);
 
 // ---- Tài khoản (TV2) ----
 $router->get('/dang-nhap', [AuthController::class, 'showLogin']);
