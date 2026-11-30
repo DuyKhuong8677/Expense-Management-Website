@@ -10,7 +10,7 @@ use App\Models\Transaction;
  *   GET /bao-cao?nam=2026            biểu đồ cột thu/chi 12 tháng (FR-22) + bảng tổng hợp
  *   GET /bao-cao?nam=2026&thang=11   chọn thêm tháng thì biểu đồ tròn chỉ tính tháng đó (FR-21)
  *
- * Còn lại cho TV5: chọn khoảng ngày tùy ý, so sánh với cùng kỳ năm trước, đo tốc độ bằng Lighthouse.
+ * Thẻ tổng thu, tổng chi có so sánh với năm trước (cùng các tháng đã qua nếu đang xem năm hiện tại).
  */
 class ReportController extends Controller
 {
@@ -35,6 +35,12 @@ class ReportController extends Controller
         $totalExpense = array_sum(array_column($monthly, 'expense'));
         $activeMonths = count(array_filter($monthly, fn ($m) => $m['income'] || $m['expense']));
 
+        // So sánh cùng kỳ năm trước: năm hiện tại thì chỉ so các tháng đã qua (tháng 1 tới tháng này)
+        $upTo = $year === (int)date('Y') ? (int)date('n') : 12;
+        $prev = array_slice(Transaction::monthlyTotals($userId, $year - 1), 0, $upTo);
+        $prevIncome = array_sum(array_column($prev, 'income'));
+        $prevExpense = array_sum(array_column($prev, 'expense'));
+
         $this->view('reports/index', [
             'pageTitle'    => 'Báo cáo',
             'year'         => $year,
@@ -45,8 +51,19 @@ class ReportController extends Controller
             'totalIncome'  => $totalIncome,
             'totalExpense' => $totalExpense,
             'avgExpense'   => $activeMonths ? intdiv($totalExpense, $activeMonths) : 0,
+            'compare'      => [
+                'label'   => $upTo === 12 ? 'năm ' . ($year - 1) : 'T1–T' . $upTo . '/' . ($year - 1),
+                'income'  => self::percentChange($totalIncome, $prevIncome),
+                'expense' => self::percentChange($totalExpense, $prevExpense),
+            ],
             'scripts'      => ['js/reports.js'],
             'chartJs'      => true,
         ]);
+    }
+
+    /** Phần trăm thay đổi so với kỳ trước; kỳ trước bằng 0 thì không so được, trả về null */
+    private static function percentChange(int $now, int $before): ?int
+    {
+        return $before > 0 ? (int)round(($now - $before) * 100 / $before) : null;
     }
 }

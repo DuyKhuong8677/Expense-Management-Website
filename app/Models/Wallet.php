@@ -48,12 +48,19 @@ class Wallet
         );
     }
 
-    public static function findForUser(int $id, int $userId): ?array
+    /** Ví của người dùng. Mặc định bỏ qua ví đã ẩn; $includeHidden = true khi sửa giao dịch cũ của ví đã ẩn */
+    public static function findForUser(int $id, int $userId, bool $includeHidden = false): ?array
     {
         return Database::fetch(
-            'SELECT id, name, type FROM wallets WHERE id = ? AND user_id = ? AND is_hidden = 0',
+            'SELECT id, name, type FROM wallets WHERE id = ? AND user_id = ?' . ($includeHidden ? '' : ' AND is_hidden = 0'),
             [$id, $userId]
         );
+    }
+
+    /** Số ví đang dùng (chưa ẩn) của một người */
+    public static function visibleCount(int $userId): int
+    {
+        return (int)Database::fetch('SELECT COUNT(*) AS n FROM wallets WHERE user_id = ? AND is_hidden = 0', [$userId])['n'];
     }
 
     /** Lấy ví của người dùng (kèm số dư ban đầu) để sửa. Không phải ví của họ thì trả về null */

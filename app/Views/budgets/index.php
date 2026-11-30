@@ -40,7 +40,7 @@ $warnCount = count(array_filter($budgets, fn ($b) => $b['status'] !== 'normal'))
                             <div class="d-flex align-items-center justify-content-between mb-1">
                                 <span class="stat-label mb-0">Đã chi (danh mục này)</span>
                             </div>
-                            <div class="money money-expense fs-4 fw-semibold">−<?= money($totalSpent) ?></div>
+                            <div class="money money-expense fs-4 fw-semibold"><?= money_signed($totalSpent, '−') ?></div>
                         </div>
                         <?php if ($warnCount): ?>
                             <div class="col-sm-3">

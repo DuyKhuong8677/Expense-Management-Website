@@ -8,7 +8,7 @@ Các điểm cần ưu tiên là sự không nhất quán của nút CSV trên t
 
 ## 2. Phạm vi rà soát
 
-Đã lập danh mục và rà soát mã PHP trong `app/`, entry point, route và helpers; các migration và script dữ liệu; JavaScript/CSS; cấu hình mẫu; README và hướng dẫn chạy. Cây dự án có 70 file PHP trong `app/`, 11 migration SQL, 11 file JavaScript, 5 stylesheet, các script CSDL, cấu hình và tài liệu. Các hình ảnh giao diện và PDF sơ đồ được ghi nhận theo danh mục, không đánh giá chất lượng từng pixel.
+Đã lập danh mục và rà soát mã PHP trong `app/`, entry point, route và helpers; các migration và script dữ liệu; JavaScript/CSS; cấu hình mẫu; README và hướng dẫn chạy. Cây dự án có 70 file PHP trong `app/`, 12 migration SQL, 11 file JavaScript, 5 stylesheet, các script CSDL, cấu hình và tài liệu. Các hình ảnh giao diện và PDF sơ đồ được ghi nhận theo danh mục, không đánh giá chất lượng từng pixel.
 
 ## 3. Kiến trúc và luồng dữ liệu
 
@@ -71,7 +71,7 @@ Phân chia file theo nghiệp vụ khá nhất quán:
 ## 6. Danh mục nguồn và tài liệu
 
 - `app/`: 70 file PHP gồm 7 core classes, 15 controllers, 11 models, 34 views và 3 file nền tảng (`bootstrap.php`, `helpers.php`, `routes.php`).
-- `database/`: 11 migration SQL, `migrate.php` và `demo_seed.php`; migration 009 tạo nhóm bảng bạn bè/chuyến đi, migration 010 tạo chat, migration 011 bổ sung OAuth.
+- `database/`: 12 migration SQL, `migrate.php` và `demo_seed.php`; migration 009 tạo nhóm bảng bạn bè/chuyến đi, migration 010 tạo chat, migration 011 bổ sung OAuth, migration 012 thêm trả tiền lại trong chuyến đi.
 - `public/`: front controller, 11 JS module, 5 CSS, hình ảnh tĩnh, `.htaccess` và `robots.txt`.
 - `config/`: chỉ có cấu hình mẫu; cấu hình thật cần được tạo cục bộ.
 - `docs/`: hướng dẫn chạy, sơ đồ quan hệ CSDL dạng PDF và ảnh chụp màn hình báo cáo.
@@ -80,3 +80,13 @@ Phân chia file theo nghiệp vụ khá nhất quán:
 ## 7. Kết luận
 
 Dự án có nền tảng MVC rõ ràng và đã triển khai phần lớn nghiệp vụ được mô tả trong README. Trước khi phát hành nên làm rõ luồng xuất CSV trên báo cáo, xử lý giới hạn 10.000 dòng, đồng bộ tài liệu và thêm kiểm thử tự động cho các phép tính tài chính. Báo cáo này chỉ tạo tài liệu phân tích; không thay đổi mã ứng dụng hay dữ liệu CSDL.
+
+## 8. Đã xử lý sau rà soát
+
+| Phát hiện ở mục 4 | Cách xử lý |
+| --- | --- |
+| Nút CSV trên trang Báo cáo không theo kỳ đang xem | Xem cả năm thì nút ghi "Xuất CSV năm 2026" và gửi `?nam=2026`; chọn tháng thì gửi `?thang=2026-11`. `TransactionController::export()` nhận thêm tham số `nam`. |
+| CSV giới hạn 10.000 dòng không báo | Bỏ giới hạn. `Transaction::cursorFor()` trả về `PDOStatement`, controller đọc và ghi từng dòng nên không tốn bộ nhớ dù nhiều giao dịch. |
+| Báo cáo chưa so sánh với năm trước | Thẻ Tổng thu, Tổng chi có dòng "Tăng/Giảm x% so với ..."; nếu đang xem năm hiện tại thì so cùng các tháng đã qua của năm trước. |
+| CSV chỉ chặn công thức ở cột ghi chú | Áp dụng cho cả tên danh mục và tên ví. |
+| README ghi "trang chờ" và font Inter | Đã cập nhật. |

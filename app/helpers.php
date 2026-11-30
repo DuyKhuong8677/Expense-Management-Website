@@ -104,6 +104,24 @@ function money($amount): string
     return number_format((float)$amount, 0, ',', '.') . ' ₫';
 }
 
+/** Số tiền kèm dấu "+" hoặc "−" phía trước; bằng 0 thì không ghi dấu (tránh hiện "−0 ₫") */
+function money_signed($amount, string $sign): string
+{
+    return ((float)$amount != 0 ? $sign : '') . money($amount);
+}
+
+/** Dòng so sánh với kỳ trước cho trang Báo cáo: "Tăng 12% so với năm 2025" */
+function compare_text(?int $percent, string $label): string
+{
+    if ($percent === null) {
+        return 'Chưa có số liệu ' . e($label) . ' để so sánh';
+    }
+    if ($percent === 0) {
+        return 'Bằng ' . e($label);
+    }
+    return ($percent > 0 ? 'Tăng ' : 'Giảm ') . abs($percent) . '% so với ' . e($label);
+}
+
 /** Định dạng ngày: 2026-11-24 -> 24/11/2026 */
 function vn_date(?string $date): string
 {

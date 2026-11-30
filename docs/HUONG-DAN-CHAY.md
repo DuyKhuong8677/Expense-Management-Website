@@ -80,7 +80,7 @@ C:\xampp\php\php.exe database/demo_seed.php
 ```
 
 **Đúng khi:**
-- Lệnh thứ nhất in ra các dòng `Đã chạy: 001_create_users.sql` … `011_create_social_login.sql`, rồi `Xong, chạy 11 migration.` (nếu máy bạn đã chạy từ trước thì chỉ thấy các file mới)
+- Lệnh thứ nhất in ra các dòng `Đã chạy: 001_create_users.sql` … `012_create_trip_repayments.sql`, rồi `Xong, chạy 12 migration.` (nếu máy bạn đã chạy từ trước thì chỉ thấy các file mới)
 - Lệnh thứ hai in ra `Đã tạo tài khoản demo: demo@chitieu.local / Demo@123 với 29 giao dịch.` và dòng `Đã tạo 4 bạn demo ... 2 chuyến đi và 1 lời mời kết bạn.`
 
 `migrate.php` tạo CSDL `expense_management`, 18 bảng, danh mục mặc định và tài khoản admin.

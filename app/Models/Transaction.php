@@ -119,17 +119,17 @@ class Transaction
     }
 
     /** Toàn bộ giao dịch theo bộ lọc, không phân trang (dùng cho xuất CSV). Giới hạn 10.000 dòng. */
-    public static function allFor(int $userId, array $filters): array
+    /** Toàn bộ giao dịch khớp bộ lọc, trả về PDOStatement để đọc lần lượt từng dòng khi xuất CSV */
+    public static function cursorFor(int $userId, array $filters): \PDOStatement
     {
         [$where, $params] = self::where($userId, $filters);
-        return Database::fetchAll(
+        return Database::query(
             "SELECT t.type, t.amount, t.trans_date, t.note, c.name AS category_name, w.name AS wallet_name
              FROM transactions t
              JOIN categories c ON c.id = t.category_id
              JOIN wallets w ON w.id = t.wallet_id
              WHERE $where
-             ORDER BY " . self::orderBy($filters['sort'] ?? '') . "
-             LIMIT 10000",
+             ORDER BY " . self::orderBy($filters['sort'] ?? ''),
             $params
         );
     }
@@ -164,8 +164,12 @@ class Transaction
     public static function findForUser(int $id, int $userId): ?array
     {
         return Database::fetch(
-            'SELECT id, type, amount, trans_date, note, category_id, wallet_id
-             FROM transactions WHERE id = ? AND user_id = ?',
+            'SELECT t.id, t.type, t.amount, t.trans_date, t.note, t.category_id, t.wallet_id,
+                    c.name AS category_name, w.name AS wallet_name
+             FROM transactions t
+             JOIN categories c ON c.id = t.category_id
+             JOIN wallets w ON w.id = t.wallet_id
+             WHERE t.id = ? AND t.user_id = ?',
             [$id, $userId]
         );
     }

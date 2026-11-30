@@ -107,7 +107,8 @@
     const pupils = root.querySelectorAll('.lumi-pupil');
 
     let muted = store.get('muted', false);
-    let hidden = store.get('hidden', false);
+    // Màn hình nhỏ: mặc định thu gọn để heo không che nội dung, bấm nút bóng đèn để gọi ra
+    let hidden = store.get('hidden', window.matchMedia('(max-width: 991.98px)').matches);
     let coins = store.get('coins', 0);
     let bubbleTimer = null;
     let sleepTimer = null;

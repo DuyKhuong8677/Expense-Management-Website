@@ -3,7 +3,7 @@
 Đồ án môn Lập trình website, Đại học Giao thông vận tải TP.HCM (UTH).
 Người dùng ghi thu chi hằng ngày, quản lý nhiều ví, đặt ngân sách theo tháng và xem báo cáo bằng biểu đồ.
 
-**Công nghệ:** PHP 8.2+ (thuần, tổ chức theo MVC) · MySQL 8 / MariaDB 10.4+ · Bootstrap 5.3 · JavaScript thuần · Chart.js · font Inter · icon Phosphor.
+**Công nghệ:** PHP 8.2+ (thuần, tổ chức theo MVC) · MySQL 8 / MariaDB 10.4+ · Bootstrap 5.3 · JavaScript thuần · Chart.js · font Be Vietnam Pro, Fraunces, IBM Plex Mono · icon Phosphor.
 
 ---
 
@@ -68,7 +68,7 @@ Không có Apache? Chạy tạm bằng server có sẵn của PHP: `php -S local
 | TV6 | Giao diện chung, trang công khai, SEO | `feature/giao-dien` |
 | Nhóm | Bạn bè, thông báo, chuyến đi nhóm, nhắn tin, đăng nhập Google | `feature/chuyen-di` |
 
-Mỗi module đã có controller và trang chờ ghi rõ việc cần làm (đăng nhập rồi bấm vào menu để xem).
+Tất cả module trong bảng trên đã hoàn thành và được gộp vào nhánh `main`.
 
 ### Quy trình hằng ngày
 

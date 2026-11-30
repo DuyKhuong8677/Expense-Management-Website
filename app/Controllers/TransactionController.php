@@ -21,7 +21,7 @@ use App\Models\Wallet;
  *
  * Khi lưu một khoản chi làm ngân sách chạm 80% hoặc vượt 100%, hiện thêm cảnh báo (UC-02, bước 5a).
  * Sắp xếp (FR-07): tham số ?sx=cu|tien_giam|tien_tang, mặc định mới nhất trước.
- * Lưu ý: giao dịch thuộc danh mục đã bị ẩn sẽ không chọn lại được danh mục đó trong hộp thoại sửa.
+ * Sửa giao dịch cũ thuộc ví hoặc danh mục đã ẩn: được giữ nguyên ví/danh mục đó (hiện kèm chữ "đã ẩn").
  */
 class TransactionController extends Controller
 {
@@ -67,24 +67,33 @@ class TransactionController extends Controller
     public function export(): void
     {
         $user = $this->requireLogin();
-        [$month, $filters] = $this->filtersFromQuery();
-        $rows = Transaction::allFor((int)$user['id'], $filters);
+        [$period, $filters] = $this->filtersFromQuery();
+        // Trang Báo cáo xem cả năm thì gửi ?nam=2026 (không có ?thang): xuất giao dịch của cả năm đó
+        $year = (int)($_GET['nam'] ?? 0);
+        if (!isset($_GET['thang']) && $year >= 2000 && $year <= (int)date('Y') + 1) {
+            $period = (string)$year;
+            $filters['from'] = "$year-01-01";
+            $filters['to'] = "$year-12-31";
+        }
+        $rows = Transaction::cursorFor((int)$user['id'], $filters);
+        // Chặn công thức Excel chèn qua dữ liệu người dùng tự đặt (CSV injection): thêm ' trước ký tự = + - @
+        $safe = fn ($text) => preg_replace('/^([=+\-@])/', "'$1", (string)$text);
 
         header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="giao-dich-' . $month . '.csv"');
+        header('Content-Disposition: attachment; filename="giao-dich-' . $period . '.csv"');
         $out = fopen('php://output', 'w');
         fwrite($out, "\xEF\xBB\xBF");
         fputcsv($out, ['Ngày', 'Loại', 'Danh mục', 'Ví', 'Số tiền (VNĐ)', 'Ghi chú']);
-        foreach ($rows as $r) {
+        // Đọc từng dòng thay vì nạp hết vào bộ nhớ, nên xuất được toàn bộ giao dịch, không giới hạn số dòng
+        while ($r = $rows->fetch()) {
             $income = $r['type'] === 'income';
             fputcsv($out, [
                 vn_date($r['trans_date']),
                 $income ? 'Thu' : 'Chi',
-                $r['category_name'],
-                $r['wallet_name'],
+                $safe($r['category_name']),
+                $safe($r['wallet_name']),
                 ($income ? '' : '-') . $r['amount'],
-                // Chặn công thức Excel chèn qua ghi chú (CSV injection): thêm ' trước ký tự = + - @
-                preg_replace('/^([=+\-@])/', "'$1", (string)$r['note']),
+                $safe($r['note']),
             ]);
         }
         fclose($out);
@@ -115,10 +124,11 @@ class TransactionController extends Controller
     public function update(int $id): void
     {
         $user = $this->requireLogin();
-        if (!Transaction::findForUser($id, (int)$user['id'])) {
+        $current = Transaction::findForUser($id, (int)$user['id']);
+        if (!$current) {
             $this->json(['success' => false, 'message' => 'Không tìm thấy giao dịch.'], 404);
         }
-        $data = $this->validated((int)$user['id']);
+        $data = $this->validated((int)$user['id'], $current);
         Transaction::update($id, (int)$user['id'], $data);
 
         flash('success', 'Đã cập nhật giao dịch.');
@@ -155,7 +165,11 @@ class TransactionController extends Controller
     /**
      * Kiểm tra dữ liệu gửi lên. Sai thì trả JSON 422 kèm lỗi từng ô, đúng thì trả về mảng đã làm sạch.
      */
-    private function validated(int $userId): array
+    /**
+     * Khi sửa ($current = giao dịch đang sửa) cho phép giữ nguyên ví hoặc danh mục cũ dù đã bị ẩn,
+     * để giao dịch cũ vẫn sửa được số tiền, ngày, ghi chú.
+     */
+    private function validated(int $userId, ?array $current = null): array
     {
         $v = Validator::make($_POST, [
             'type'        => 'required|in:income,expense',
@@ -175,11 +189,13 @@ class TransactionController extends Controller
         $errors = $v->errors();
 
         // Ví và danh mục phải thuộc về người dùng này; loại danh mục phải trùng loại giao dịch (BR-03)
-        if (!isset($errors['wallet_id']) && !Wallet::findForUser((int)$_POST['wallet_id'], $userId)) {
+        $keepWallet = $current && (int)$current['wallet_id'] === (int)($_POST['wallet_id'] ?? 0);
+        if (!isset($errors['wallet_id']) && !Wallet::findForUser((int)$_POST['wallet_id'], $userId, $keepWallet)) {
             $errors['wallet_id'] = 'Ví không hợp lệ.';
         }
         if (!isset($errors['category_id'])) {
-            $category = Category::findForUser((int)$_POST['category_id'], $userId);
+            $keepCategory = $current && (int)$current['category_id'] === (int)$_POST['category_id'];
+            $category = Category::findForUser((int)$_POST['category_id'], $userId, $keepCategory);
             if (!$category) {
                 $errors['category_id'] = 'Danh mục không hợp lệ.';
             } elseif (!isset($errors['type']) && $category['type'] !== $_POST['type']) {

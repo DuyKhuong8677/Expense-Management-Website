@@ -7,6 +7,15 @@
 <meta name="description" content="<?= e($metaDescription ?? 'Lumi: soi rõ từng khoản chi. Ghi thu chi, đặt ngân sách, xem báo cáo theo tháng.') ?>">
 <?php if (!empty($noindex)): ?>
 <meta name="robots" content="noindex, nofollow">
+<?php else: ?>
+<?php $canonical = absolute_url(ltrim(substr(strtok($_SERVER['REQUEST_URI'] ?? '/', '?'), strlen(BASE_PATH)), '/')); ?>
+<link rel="canonical" href="<?= e($canonical) ?>">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="<?= e(config('app.name')) ?>">
+<meta property="og:title" content="<?= e($pageTitle) ?>">
+<meta property="og:description" content="<?= e($metaDescription ?? 'Lumi: soi rõ từng khoản chi. Ghi thu chi, đặt ngân sách, xem báo cáo theo tháng.') ?>">
+<meta property="og:url" content="<?= e($canonical) ?>">
 <?php endif; ?>
 <meta name="theme-color" content="#151E1A">
 <meta name="csrf-token" content="<?= e(App\Core\Csrf::token()) ?>">

@@ -13,7 +13,8 @@ $chart = [
     'catLabels' => array_map(fn ($r) => $r['name'], $byCategory),
     'catValues' => array_map(fn ($r) => (int)$r['total'], $byCategory),
 ];
-$csvQuery = $month ? 'thang=' . sprintf('%04d-%02d', $year, $month) : '';
+// Nút xuất CSV theo đúng kỳ đang xem: chọn tháng thì xuất tháng đó, xem cả năm thì xuất cả năm
+$csvQuery = $month ? 'thang=' . sprintf('%04d-%02d', $year, $month) : 'nam=' . $year;
 ?>
 <!-- Bộ chọn kỳ báo cáo -->
 <form class="card mb-4" method="get" action="<?= url('bao-cao') ?>" aria-label="Chọn kỳ báo cáo">
@@ -52,8 +53,8 @@ $csvQuery = $month ? 'thang=' . sprintf('%04d-%02d', $year, $month) : '';
                     <span class="stat-label mb-0"><span>Tổng thu năm</span> <?= $year ?></span>
                     <span class="stat-icon-badge text-success bg-success-subtle"><i class="ph ph-arrow-up-right" aria-hidden="true"></i></span>
                 </div>
-                <div class="money money-income fs-3 fw-bold mt-1">+<?= money($totalIncome) ?></div>
-                <div class="text-muted small mt-2">Toàn bộ thu nhập năm</div>
+                <div class="money money-income fs-3 fw-bold mt-1"><?= money_signed($totalIncome, '+') ?></div>
+                <div class="text-muted small mt-2"><?= compare_text($compare['income'], $compare['label']) ?></div>
             </div>
         </div>
     </div>
@@ -64,8 +65,8 @@ $csvQuery = $month ? 'thang=' . sprintf('%04d-%02d', $year, $month) : '';
                     <span class="stat-label mb-0"><span>Tổng chi năm</span> <?= $year ?></span>
                     <span class="stat-icon-badge text-danger bg-danger-subtle"><i class="ph ph-arrow-down-right" aria-hidden="true"></i></span>
                 </div>
-                <div class="money money-expense fs-3 fw-bold mt-1">−<?= money($totalExpense) ?></div>
-                <div class="text-muted small mt-2">Toàn bộ chi tiêu năm</div>
+                <div class="money money-expense fs-3 fw-bold mt-1"><?= money_signed($totalExpense, '−') ?></div>
+                <div class="text-muted small mt-2"><?= compare_text($compare['expense'], $compare['label']) ?></div>
             </div>
         </div>
     </div>
@@ -77,7 +78,7 @@ $csvQuery = $month ? 'thang=' . sprintf('%04d-%02d', $year, $month) : '';
                     <span class="stat-icon-badge"><i class="ph ph-scales" aria-hidden="true"></i></span>
                 </div>
                 <div class="money fs-3 fw-bold mt-1 <?= $diff < 0 ? 'money-expense' : 'money-income' ?>">
-                    <?= $diff < 0 ? '−' : '+' ?><?= money(abs($diff)) ?>
+                    <?= money_signed(abs($diff), $diff < 0 ? '−' : '+') ?>
                 </div>
                 <div class="text-muted small mt-2">Dư địa tích lũy</div>
             </div>
@@ -151,8 +152,8 @@ $csvQuery = $month ? 'thang=' . sprintf('%04d-%02d', $year, $month) : '';
     <div class="card-body">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
             <h2 class="h3 mb-0">Tổng hợp chi tiết từng tháng</h2>
-            <a class="btn btn-sm btn-outline-primary" href="<?= url('giao-dich/xuat-csv' . ($csvQuery ? '?' . $csvQuery : '')) ?>">
-                <i class="ph ph-download-simple" aria-hidden="true"></i> Xuất CSV <?= $month ? 'tháng ' . $month : 'tháng này' ?>
+            <a class="btn btn-sm btn-outline-primary" href="<?= url('giao-dich/xuat-csv?' . $csvQuery) ?>">
+                <i class="ph ph-download-simple" aria-hidden="true"></i> Xuất CSV <?= $month ? 'tháng ' . $month . '/' . $year : 'năm ' . $year ?>
             </a>
         </div>
         <div class="table-responsive">

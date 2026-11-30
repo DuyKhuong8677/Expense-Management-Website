@@ -43,6 +43,22 @@
         }
     }
 
+    /**
+     * Giao dịch cũ có thể thuộc ví hoặc danh mục đã bị ẩn, nên không có sẵn trong danh sách chọn.
+     * Thêm tạm một lựa chọn "(đã ẩn)" để giữ nguyên giá trị cũ thay vì tự đổi sang lựa chọn khác.
+     */
+    function removeTempOptions() {
+        form.querySelectorAll('option[data-temp]').forEach(option => option.remove());
+    }
+
+    function ensureOption(select, value, label, type) {
+        if (Array.from(select.options).some(option => option.value === String(value))) return;
+        const option = new Option(label + ' (đã ẩn)', value);
+        option.dataset.temp = '1';
+        if (type) option.dataset.type = type;
+        select.add(option);
+    }
+
     function clearErrors() {
         form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
         form.querySelectorAll('[data-error-for]').forEach(el => { el.textContent = ''; });
@@ -61,6 +77,7 @@
     }
 
     function openAdd() {
+        removeTempOptions();
         form.reset();
         clearErrors();
         document.getElementById('txId').value = '';
@@ -76,9 +93,12 @@
         clearErrors();
         try {
             const { data } = await api(`giao-dich/${id}`); // GET
+            removeTempOptions();
             form.reset();
             document.getElementById('txId').value = data.id;
             form.querySelector(`input[name="type"][value="${data.type}"]`).checked = true;
+            ensureOption(category, data.category_id, data.category_name, data.type);
+            ensureOption(document.getElementById('txWallet'), data.wallet_id, data.wallet_name);
             filterCategories();
             category.value = data.category_id;
             document.getElementById('txWallet').value = data.wallet_id;

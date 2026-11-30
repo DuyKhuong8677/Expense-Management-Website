@@ -59,4 +59,33 @@ class HomeController extends Controller
         flash('success', 'Cảm ơn bạn đã góp ý! Nhóm sẽ xem và phản hồi sớm.');
         redirect('lien-he');
     }
+
+    /**
+     * robots.txt tạo động để đường dẫn và tên miền luôn đúng dù web chạy ở thư mục con (XAMPP) hay tên miền thật.
+     * Chặn máy tìm kiếm vào các trang cần đăng nhập.
+     */
+    public function robots(): void
+    {
+        header('Content-Type: text/plain; charset=utf-8');
+        $lines = ['User-agent: *', 'Allow: /'];
+        $private = ['tong-quan', 'giao-dich', 'vi', 'danh-muc', 'ngan-sach', 'bao-cao', 'tai-khoan',
+                    'ban-be', 'thong-bao', 'chuyen-di', 'tin-nhan', 'admin'];
+        foreach ($private as $path) {
+            $lines[] = 'Disallow: ' . url($path);
+        }
+        $lines[] = 'Sitemap: ' . absolute_url('sitemap.xml');
+        echo implode("\n", $lines) . "\n";
+    }
+
+    /** Sơ đồ trang công khai cho máy tìm kiếm */
+    public function sitemap(): void
+    {
+        header('Content-Type: application/xml; charset=utf-8');
+        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        foreach (['' => '1.0', 'huong-dan' => '0.8', 'lien-he' => '0.5', 'dang-ky' => '0.6', 'dang-nhap' => '0.4'] as $path => $priority) {
+            echo '  <url><loc>' . e(absolute_url($path)) . '</loc><priority>' . $priority . '</priority></url>' . "\n";
+        }
+        echo '</urlset>' . "\n";
+    }
 }
