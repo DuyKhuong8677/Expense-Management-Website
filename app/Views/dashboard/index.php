@@ -1,7 +1,7 @@
 <?php
 /**
  * Tổng quan — TV5. Biến: $totals, $balance, $byCategory, $recent, $budgets
- * Bento Dashboard Style.
+ * Giao diện thẻ số liệu.
  */
 $diff = $totals['income'] - $totals['expense'];
 $chart = [
@@ -16,7 +16,7 @@ $chart = [
     </div>
 </div>
 
-<!-- 4 Bento KPI Metric Tiles -->
+<!-- 4 thẻ KPI Metric Tiles -->
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
         <div class="card h-100">
@@ -106,7 +106,7 @@ $chart = [
     </div>
 </div>
 
-<!-- Bento Row: Biểu đồ danh mục & Ngân sách tháng này -->
+<!-- thẻ Row: Biểu đồ danh mục & Ngân sách tháng này -->
 <div class="row g-3 mb-4">
     <div class="col-lg-5">
         <div class="card h-100">

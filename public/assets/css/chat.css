@@ -1,0 +1,306 @@
+/* Trang Tin nhắn: danh sách cuộc trò chuyện bên trái, khung chat bên phải. Mã JS: public/assets/js/chat.js */
+
+.chat-shell {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 16px;
+    height: calc(100dvh - var(--header-h) - 56px);
+    min-height: 460px;
+}
+
+.chat-list,
+.chat-pane {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* ---- Danh sách ---- */
+.chat-list-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 14px 16px;
+    border-bottom: 1.5px solid var(--c-ink);
+}
+
+.chat-items {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.chat-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--c-line);
+    border-left: 3px solid transparent;
+    color: var(--c-text);
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+}
+
+.chat-item:hover {
+    background: var(--c-surface-hover);
+}
+
+.chat-item.active {
+    background: var(--c-primary-tint);
+    border-left-color: var(--c-primary);
+}
+
+.chat-avatar {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    font-size: 16px;
+}
+
+.chat-avatar.is-group {
+    background: var(--c-gold-tint);
+    color: var(--c-gold);
+    font-size: 20px;
+}
+
+.chat-item-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.chat-item-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.chat-item-name {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-item-time {
+    flex-shrink: 0;
+    color: var(--c-text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+.chat-item-preview {
+    overflow: hidden;
+    color: var(--c-text-muted);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-item-preview.is-unread {
+    color: var(--c-text);
+    font-weight: 600;
+}
+
+.chat-unread,
+.chat-nav-badge {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--r-full);
+    background: #D6404F;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+}
+
+.chat-nav-badge {
+    margin-left: auto;
+}
+
+.chat-nav-badge[hidden] {
+    display: none;
+}
+
+/* ---- Khung chat ---- */
+.chat-placeholder {
+    margin: auto;
+    padding: 24px;
+    text-align: center;
+}
+
+.chat-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1.5px solid var(--c-ink);
+}
+
+.chat-back {
+    display: none;
+}
+
+.chat-messages {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px;
+    overflow-y: auto;
+    background: var(--c-bg);
+}
+
+.chat-messages:focus-visible {
+    outline: 2px solid var(--c-primary);
+    outline-offset: -2px;
+}
+
+.chat-older {
+    align-self: center;
+    flex-shrink: 0;
+}
+
+.chat-day {
+    align-self: center;
+    flex-shrink: 0;
+    margin: 8px 0 2px;
+    padding: 2px 10px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-full);
+    background: var(--c-surface);
+    color: var(--c-text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+.chat-msg {
+    display: flex;
+    flex-direction: column;
+    max-width: min(72%, 520px);
+}
+
+.chat-msg.mine {
+    align-self: flex-end;
+    align-items: flex-end;
+}
+
+.chat-msg.other {
+    align-self: flex-start;
+    align-items: flex-start;
+}
+
+.chat-sender {
+    margin: 0 4px 2px;
+    color: var(--c-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.chat-bubble {
+    padding: 8px 12px;
+    border: 1.5px solid var(--c-ink);
+    border-radius: 14px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.chat-msg.mine .chat-bubble {
+    border-bottom-right-radius: 4px;
+    background: var(--c-primary);
+    color: var(--c-primary-text);
+}
+
+.chat-msg.other .chat-bubble {
+    border-bottom-left-radius: 4px;
+    background: var(--c-surface);
+    color: var(--c-text);
+}
+
+.chat-time {
+    margin: 2px 4px 0;
+    color: var(--c-text-subtle);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+}
+
+.chat-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1.5px solid var(--c-ink);
+    background: var(--c-surface);
+}
+
+.chat-form textarea {
+    max-height: 140px;
+    resize: none;
+}
+
+.chat-locked {
+    justify-content: center;
+    text-align: center;
+}
+
+/* ---- Chọn bạn để nhắn ---- */
+.chat-friend-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 8px 12px;
+    border: 1.5px solid var(--c-line);
+    border-radius: var(--r-md);
+    background: var(--c-surface);
+    color: var(--c-text);
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.chat-friend-btn:hover {
+    border-color: var(--c-ink);
+    background: var(--c-primary-tint);
+    transform: translateY(-1px);
+}
+
+/* ---- Điện thoại: mỗi lần chỉ hiện danh sách hoặc khung chat ---- */
+@media (max-width: 991.98px) {
+    .chat-shell {
+        grid-template-columns: minmax(0, 1fr);
+        height: calc(100dvh - var(--header-h) - var(--bottom-nav-h, 92px) - 32px);
+    }
+
+    .chat-shell.has-active .chat-list,
+    .chat-shell:not(.has-active) .chat-pane {
+        display: none;
+    }
+
+    .chat-back {
+        display: inline-flex;
+    }
+
+    .chat-msg {
+        max-width: 86%;
+    }
+}
+
+/* Trang Tin nhắn: đẩy Lumi lên cao để không che nút gửi */
+body:has(.chat-shell) .lumi {
+    bottom: 92px;
+}
+
+@media (max-width: 991.98px) {
+    body:has(.chat-shell) .lumi {
+        bottom: calc(var(--bottom-nav-h, 92px) + 110px);
+    }
+}

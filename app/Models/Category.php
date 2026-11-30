@@ -15,7 +15,7 @@ class Category
         'tag', 'fork-knife', 'coffee', 'bus', 'car', 'gas-pump', 'book-open', 'graduation-cap',
         'house', 'lightning', 'receipt', 'shopping-bag', 't-shirt', 'film-slate', 'game-controller',
         'heartbeat', 'first-aid', 'gift', 'airplane', 'paw-print', 'phone', 'wifi-high',
-        'money', 'briefcase', 'piggy-bank', 'trend-up', 'hand-coins', 'dots-three-circle',
+        'airplane-tilt', 'money', 'briefcase', 'piggy-bank', 'trend-up', 'hand-coins', 'dots-three-circle',
     ];
 
     /** Danh mục dùng được của một người, sắp theo loại rồi theo tên */
@@ -105,5 +105,53 @@ class Category
         }
         Database::query('DELETE FROM categories WHERE id = ? AND user_id = ?', [$id, $userId]);
         return 'deleted';
+    }
+
+    // ---- Danh mục mặc định do admin quản lý (FR-28) ----
+
+    /** Mọi danh mục mặc định, kể cả đã ẩn, kèm số giao dịch của toàn hệ thống */
+    public static function defaults(): array
+    {
+        return Database::fetchAll(
+            'SELECT c.id, c.name, c.type, c.icon, c.is_hidden,
+                    (SELECT COUNT(*) FROM transactions t WHERE t.category_id = c.id) AS used
+             FROM categories c WHERE c.user_id IS NULL
+             ORDER BY c.type DESC, c.name'
+        );
+    }
+
+    public static function findDefault(int $id): ?array
+    {
+        return Database::fetch(
+            'SELECT id, name, type, icon, is_hidden FROM categories WHERE id = ? AND user_id IS NULL',
+            [$id]
+        );
+    }
+
+    public static function defaultNameTaken(string $name, string $type, int $exceptId = 0): bool
+    {
+        return Database::fetch(
+            'SELECT id FROM categories WHERE user_id IS NULL AND type = ? AND LOWER(name) = LOWER(?) AND id <> ?',
+            [$type, trim($name), $exceptId]
+        ) !== null;
+    }
+
+    public static function createDefault(string $name, string $type, string $icon): int
+    {
+        return Database::insert(
+            'INSERT INTO categories (user_id, name, type, icon) VALUES (NULL, ?, ?, ?)',
+            [trim($name), $type, $icon]
+        );
+    }
+
+    /** Không đổi loại thu/chi của danh mục mặc định vì giao dịch của nhiều người đang dùng nó */
+    public static function updateDefault(int $id, string $name, string $icon): void
+    {
+        Database::query('UPDATE categories SET name = ?, icon = ? WHERE id = ? AND user_id IS NULL', [trim($name), $icon, $id]);
+    }
+
+    public static function setDefaultHidden(int $id, bool $hidden): void
+    {
+        Database::query('UPDATE categories SET is_hidden = ? WHERE id = ? AND user_id IS NULL', [$hidden ? 1 : 0, $id]);
     }
 }

@@ -3,6 +3,7 @@
     <div class="container">
         <div class="row align-items-center g-4 g-lg-5">
             <div class="col-lg-6 text-center text-lg-start">
+                <span class="hero-kicker"><i class="ph ph-lightbulb" aria-hidden="true"></i> Lumi · Soi rõ từng khoản chi</span>
                 <h1 class="mb-3">Biết tiền mình đi đâu mỗi tháng</h1>
                 <p class="fs-5 text-muted mb-4 mx-auto mx-lg-0 readable">Ghi một khoản chi chỉ trong vài giây, đặt ngân sách cho từng danh mục và theo dõi biểu đồ chi tiêu trực quan. Hoàn toàn miễn phí, tối ưu cho điện thoại.</p>
                 <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
@@ -80,7 +81,7 @@
     </div>
 </section>
 
-<!-- Giới thiệu tính năng tương tác Living Bento Grid (Lucian UX/UI Prompt #214) -->
+<!-- Giới thiệu tính năng tương tác lưới tính năng -->
 <section class="py-5 border-bottom">
     <div class="container">
         <div class="row align-items-center g-4 g-lg-5">

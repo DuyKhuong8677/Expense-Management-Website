@@ -6,7 +6,7 @@
     const dataEl = document.getElementById('reportData');
     if (!dataEl || typeof Chart === 'undefined') return;
     const data = JSON.parse(dataEl.textContent);
-    const font = { family: 'Inter', size: 12 };
+    const font = { family: 'Be Vietnam Pro', size: 12 };
 
     /** Định dạng số tiền rút gọn trên trục biểu đồ: 0 -> "0 ₫", 1.500.000 -> "1,5 tr" */
     const shortMoney = v => {
@@ -22,8 +22,8 @@
         return (document.documentElement.getAttribute('data-bs-theme') || localStorage.getItem('theme')) === 'dark';
     }
 
-    const lightPalette = ['#0F766E', '#E11D48', '#0284C7', '#D97706', '#7C3AED', '#059669', '#EA580C', '#64748B'];
-    const darkPalette = ['#14B8A6', '#FB7185', '#38BDF8', '#FBBF24', '#A78BFA', '#34D399', '#FB923C', '#94A3B8'];
+    const lightPalette = ['#1B7F5C', '#D6525F', '#3E7FD6', '#E0A21F', '#8E6FD0', '#2FA3A8', '#E07B39', '#7C8F88'];
+    const darkPalette = ['#7BBF9F', '#DE9199', '#9DBBE3', '#D9BC7A', '#B7A8D9', '#7FC1C4', '#E0A47E', '#9BAEA4'];
 
     const monthlyCanvas = document.getElementById('monthlyChart');
     let monthlyChart = null;
@@ -36,8 +36,8 @@
             data: {
                 labels: data.labels,
                 datasets: [
-                    { label: 'Thu', data: data.income, backgroundColor: dark ? '#34D399' : '#059669', borderRadius: 4, barPercentage: 0.7 },
-                    { label: 'Chi', data: data.expense, backgroundColor: dark ? '#FB7185' : '#E11D48', borderRadius: 4, barPercentage: 0.7 },
+                    { label: 'Thu', data: data.income, backgroundColor: dark ? '#86C9A4' : '#1F8A5B', borderRadius: 4, barPercentage: 0.7 },
+                    { label: 'Chi', data: data.expense, backgroundColor: dark ? '#DE9199' : '#C94453', borderRadius: 4, barPercentage: 0.7 },
                 ],
             },
             options: {
@@ -125,8 +125,8 @@
     window.addEventListener('themechanged', event => {
         const dark = event.detail.theme === 'dark';
         if (monthlyChart) {
-            monthlyChart.data.datasets[0].backgroundColor = dark ? '#34D399' : '#059669';
-            monthlyChart.data.datasets[1].backgroundColor = dark ? '#FB7185' : '#E11D48';
+            monthlyChart.data.datasets[0].backgroundColor = dark ? '#86C9A4' : '#1F8A5B';
+            monthlyChart.data.datasets[1].backgroundColor = dark ? '#DE9199' : '#C94453';
             monthlyChart.options.scales.y.ticks.color = dark ? '#94A3B8' : '#64748B';
             monthlyChart.options.scales.y.grid.color = dark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 23, 42, 0.06)';
             monthlyChart.options.scales.x.ticks.color = dark ? '#94A3B8' : '#64748B';

@@ -1,7 +1,7 @@
 <?php
 /**
  * Ngân sách — TV4. Biến: $month, $budgets, $categories (chỉ danh mục chi), $usedIds, $totalLimit, $totalSpent
- * Bento Dashboard Style.
+ * Giao diện thẻ số liệu.
  */
 $prev = date('Y-m', strtotime($month . '-01 -1 month'));
 $next = date('Y-m', strtotime($month . '-01 +1 month'));
@@ -26,7 +26,7 @@ $warnCount = count(array_filter($budgets, fn ($b) => $b['status'] !== 'normal'))
 <div class="row g-3">
     <div class="col-lg-8">
         <?php if ($budgets): ?>
-            <!-- Bento Stat Tile for Budgets -->
+            <!-- thẻ Stat Tile for Budgets -->
             <div class="card mb-3">
                 <div class="card-body">
                     <div class="row g-3 align-items-center">

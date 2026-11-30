@@ -10,3 +10,7 @@ storage/logs/*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Ảnh người dùng tải lên
+public/uploads/avatars/*
+!public/uploads/avatars/.gitkeep

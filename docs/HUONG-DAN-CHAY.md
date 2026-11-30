@@ -80,11 +80,11 @@ C:\xampp\php\php.exe database/demo_seed.php
 ```
 
 **Đúng khi:**
-- Lệnh thứ nhất in ra 8 dòng `Đã chạy: 001_create_users.sql` … `008_seed_defaults.sql`, rồi `Xong, chạy 8 migration.`
-- Lệnh thứ hai in ra `Đã tạo tài khoản demo: demo@chitieu.local / Demo@123 với 29 giao dịch.`
+- Lệnh thứ nhất in ra các dòng `Đã chạy: 001_create_users.sql` … `011_create_social_login.sql`, rồi `Xong, chạy 11 migration.` (nếu máy bạn đã chạy từ trước thì chỉ thấy các file mới)
+- Lệnh thứ hai in ra `Đã tạo tài khoản demo: demo@chitieu.local / Demo@123 với 29 giao dịch.` và dòng `Đã tạo 4 bạn demo ... 2 chuyến đi và 1 lời mời kết bạn.`
 
-`migrate.php` tạo CSDL `expense_management`, 7 bảng, danh mục mặc định và tài khoản admin.
-`demo_seed.php` tạo một tài khoản có sẵn ví, giao dịch, ngân sách để thử cho nhanh. Chạy lại lệnh này lúc nào cũng được, nó sẽ xóa và tạo lại tài khoản demo.
+`migrate.php` tạo CSDL `expense_management`, 17 bảng, danh mục mặc định và tài khoản admin.
+`demo_seed.php` tạo một tài khoản có sẵn ví, giao dịch, ngân sách, cùng 4 bạn demo và 2 chuyến đi nhóm, 2 cuộc trò chuyện để thử cho nhanh. Chạy lại lệnh này lúc nào cũng được, nó sẽ xóa và tạo lại toàn bộ các tài khoản demo.
 
 ---
 
@@ -95,11 +95,48 @@ Vào trình duyệt, mở: **http://localhost/Expense-Management-Website/**
 | Tài khoản | Email | Mật khẩu |
 | --- | --- | --- |
 | Người dùng có dữ liệu mẫu | `demo@chitieu.local` | `Demo@123` |
+| Bạn của An (demo) | `binh@chitieu.local`, `chi@chitieu.local`, `dung@chitieu.local` | `Demo@123` |
+| Có lời mời kết bạn gửi cho An, và là trưởng đoàn chuyến Vũng Tàu | `mai@chitieu.local` | `Demo@123` |
 | Quản trị | `admin@chitieu.local` | `Admin@123` |
 
 **Đúng khi:** đăng nhập bằng tài khoản demo thì vào trang **Tổng quan** có số liệu và biểu đồ. Bấm thử Giao dịch, Ví, Danh mục, Ngân sách, Báo cáo ở menu trái.
 
+**Thử nhắn tin:** đăng nhập `demo@` (An) rồi vào **Tin nhắn**: có chat đôi với Bình (còn 1 tin chưa đọc, hiện số đỏ ở menu) và nhóm "Hội đi Đà Lạt". Mở trang bằng hai trình duyệt khác nhau (hoặc cửa sổ ẩn danh) với `demo@` và `binh@` để thấy tin nhắn đến sau vài giây. Ở trang **Bạn bè** bấm "Nhắn tin" bên cạnh một người bạn để mở chat.
+
+**Thử chuyến đi nhóm:** đăng nhập `demo@` (An) rồi vào **Chuyến đi** → "Đà Lạt 3 ngày 2 đêm" để xem quỹ chung, khoản chi và bảng chia tiền (bấm Chốt chuyến sẽ ghi phần chi vào Giao dịch của từng người; chạy lại `demo_seed.php` để làm lại). Chuông trên header của An có số đỏ 2: lời mời kết bạn của Mai và lời mời vào chuyến "Vũng Tàu cuối tuần". Đăng nhập `binh@`, `chi@`, `dung@` hoặc `mai@` (cùng mật khẩu) để thử từ phía các thành viên khác.
+
 Muốn xem dữ liệu trong CSDL: mở **http://localhost/phpmyadmin**, bấm `expense_management` ở cột trái.
+
+### Đăng nhập bằng Google, Facebook (không bắt buộc)
+
+Trang Đăng nhập và Đăng ký có sẵn nút **Tiếp tục với Google** và **Tiếp tục với Facebook**. Khi chưa điền mã (mặc định), bấm nút chỉ hiện thông báo "chưa được cấu hình" và các chức năng khác vẫn chạy bình thường. Muốn dùng thật, mỗi máy tự tạo ứng dụng và điền mã vào `config/config.php` (file này không được commit):
+
+```php
+'oauth' => [
+    'google'   => ['client_id' => 'xxxx.apps.googleusercontent.com', 'client_secret' => 'xxxx'],
+    'facebook' => ['app_id' => '1234567890', 'app_secret' => 'xxxx'],
+],
+```
+
+**Địa chỉ chuyển hướng (Redirect URI)** phải ghi đúng từng ký tự khi đăng ký ứng dụng:
+
+| Cách chạy | Địa chỉ cho Google | Địa chỉ cho Facebook |
+| --- | --- | --- |
+| XAMPP | `http://localhost/Expense-Management-Website/dang-nhap/google/callback` | `http://localhost/Expense-Management-Website/dang-nhap/facebook/callback` |
+| `php -S localhost:8000` | `http://localhost:8000/dang-nhap/google/callback` | `http://localhost:8000/dang-nhap/facebook/callback` |
+| Hosting có HTTPS | `https://ten-mien/dang-nhap/google/callback` | `https://ten-mien/dang-nhap/facebook/callback` |
+
+**Google:** vào https://console.cloud.google.com → tạo Project → *APIs & Services* → *OAuth consent screen* (chọn External, thêm email của bạn vào *Test users*) → *Credentials* → *Create credentials* → *OAuth client ID* → loại *Web application* → dán địa chỉ chuyển hướng ở bảng trên vào *Authorized redirect URIs*. Lấy *Client ID* và *Client secret* điền vào `google`.
+
+**Facebook:** vào https://developers.facebook.com → *My Apps* → *Create App* (chọn đăng nhập bằng Facebook) → thêm sản phẩm *Facebook Login* → *Settings* → dán địa chỉ chuyển hướng vào *Valid OAuth Redirect URIs*. Lấy *App ID* và *App Secret* ở *App settings → Basic* điền vào `facebook`. Khi ứng dụng còn ở chế độ *Development*, chỉ tài khoản có vai trò Admin/Developer/Tester của ứng dụng mới đăng nhập được.
+
+Nếu website nằm sau proxy hoặc tên miền khác với địa chỉ bạn gõ, thêm `'url' => 'https://ten-mien'` vào khối `'app'` để địa chỉ chuyển hướng được tạo đúng.
+
+**Cách hệ thống gộp tài khoản (để không ai chiếm được tài khoản của người khác):**
+- Đã liên kết rồi: vào đúng tài khoản đó.
+- Email chưa có trong hệ thống: tạo tài khoản mới (chưa có mật khẩu, có thể đặt sau ở trang **Tài khoản**) kèm ví "Tiền mặt".
+- Email trùng một tài khoản có sẵn: Google (báo email đã xác minh) thì tự gộp. Facebook không báo xác minh nên không tự gộp, người dùng đăng nhập bằng mật khẩu rồi bấm **Liên kết** ở trang **Tài khoản**.
+- Trang **Tài khoản** có mục **Đăng nhập nhanh** để liên kết thêm hoặc hủy liên kết. Không hủy được liên kết cuối cùng khi tài khoản chưa có mật khẩu.
 
 ---
 
@@ -160,7 +197,7 @@ Rồi lên trang GitHub của repo, bấm **Compare & pull request** để mở 
 | Giao diện trang | `app/Views/<module>/index.php` |
 | Màu, cỡ chữ | `public/assets/css/variables.css` (chỉ dùng biến có sẵn) |
 | JavaScript của trang | `public/assets/js/<module>.js` |
-| Thêm hoặc sửa bảng | Tạo file mới `database/migrations/009_....sql`, **không sửa file đã có** |
+| Thêm hoặc sửa bảng | Tạo file mới `database/migrations/012_....sql`, **không sửa file đã có** |
 
 Quy ước code chi tiết (bảo mật, số tiền, giao diện) xem trong `README.md`, mục 4.
 

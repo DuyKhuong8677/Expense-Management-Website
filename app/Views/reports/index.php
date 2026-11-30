@@ -2,7 +2,7 @@
 /**
  * Báo cáo — TV5. Biến: $year, $month (0 = cả năm), $monthly (12 tháng), $byCategory, $periodTotal,
  * $totalIncome, $totalExpense, $avgExpense
- * Bento Dashboard Style.
+ * Giao diện thẻ số liệu.
  */
 $diff = $totalIncome - $totalExpense;
 $periodLabel = $month ? 'tháng ' . sprintf('%02d/%d', $month, $year) : 'năm ' . $year;
@@ -43,7 +43,7 @@ $csvQuery = $month ? 'thang=' . sprintf('%04d-%02d', $year, $month) : '';
     </div>
 </form>
 
-<!-- 4 Bento KPI Metric Tiles -->
+<!-- 4 thẻ KPI Metric Tiles -->
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
         <div class="card h-100">
@@ -99,7 +99,7 @@ $csvQuery = $month ? 'thang=' . sprintf('%04d-%02d', $year, $month) : '';
     </div>
 </div>
 
-<!-- Bento Row: Biểu đồ cột & Biểu đồ danh mục -->
+<!-- thẻ Row: Biểu đồ cột & Biểu đồ danh mục -->
 <div class="row g-3 mb-4">
     <div class="col-xl-7">
         <div class="card h-100">
@@ -146,7 +146,7 @@ $csvQuery = $month ? 'thang=' . sprintf('%04d-%02d', $year, $month) : '';
     </div>
 </div>
 
-<!-- Bento Card: Bảng tổng hợp chi tiết từng tháng -->
+<!-- thẻ Card: Bảng tổng hợp chi tiết từng tháng -->
 <div class="card">
     <div class="card-body">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">

@@ -28,11 +28,11 @@ $noindex = true;
 
         <!-- Phần đầu: Logo & Tiêu đề thương hiệu -->
         <div class="sidebar-header">
-            <a class="brand" href="<?= url('tong-quan') ?>" title="Quản lý chi tiêu" data-tooltip="Quản lý chi tiêu">
-                <span class="brand-logo"><i class="ph ph-wallet" aria-hidden="true"></i></span>
+            <a class="brand" href="<?= url('tong-quan') ?>" title="Lumi" data-tooltip="Lumi">
+                <span class="brand-logo"><i class="ph ph-lightbulb" aria-hidden="true"></i></span>
                 <div class="brand-details">
-                    <span class="brand-title">Quản lý chi tiêu</span>
-                    <span class="brand-subtitle">Thu chi cá nhân</span>
+                    <span class="brand-title">Lumi</span>
+                    <span class="brand-subtitle">Soi rõ từng khoản chi</span>
                 </div>
             </a>
         </div>
@@ -84,6 +84,26 @@ $noindex = true;
                 </nav>
             </div>
 
+            <div class="nav-section">
+                <span class="nav-group">NHÓM</span>
+                <nav class="nav flex-column gap-1">
+                    <a class="nav-link<?= active('chuyen-di') ?>" href="<?= url('chuyen-di') ?>" data-tooltip="Chuyến đi">
+                        <i class="ph ph-airplane-tilt" aria-hidden="true"></i>
+                        <span class="nav-label">Chuyến đi</span>
+                    </a>
+                    <a class="nav-link<?= active('ban-be') ?>" href="<?= url('ban-be') ?>" data-tooltip="Bạn bè">
+                        <i class="ph ph-users-three" aria-hidden="true"></i>
+                        <span class="nav-label">Bạn bè</span>
+                    </a>
+                    <a class="nav-link<?= active('tin-nhan') ?>" href="<?= url('tin-nhan') ?>" data-tooltip="Tin nhắn">
+                        <i class="ph ph-chat-circle-dots" aria-hidden="true"></i>
+                        <span class="nav-label">Tin nhắn</span>
+                        <?php $chatUnread = chat_unread_count(); ?>
+                        <span class="chat-nav-badge" aria-label="Tin chưa đọc"<?= $chatUnread > 0 ? '' : ' hidden' ?>><?= $chatUnread > 99 ? '99+' : $chatUnread ?></span>
+                    </a>
+                </nav>
+            </div>
+
             <?php if (Auth::isAdmin()): ?>
                 <div class="nav-section">
                     <span class="nav-group">QUẢN TRỊ</span>
@@ -120,7 +140,7 @@ $noindex = true;
             <!-- Thẻ hồ sơ cá nhân với avatar + online status dot -->
             <div class="sidebar-user-card" id="sidebarUserCard" data-tooltip="<?= e($user['full_name']) ?> (<?= e($user['email']) ?>)">
                 <div class="user-avatar-wrap">
-                    <span class="avatar"><?= e($initial) ?></span>
+                    <span class="avatar"><?= avatar_inner($user) ?></span>
                     <span class="online-status-dot" title="Đang hoạt động"></span>
                 </div>
                 <div class="user-details min-w-0">
@@ -131,7 +151,7 @@ $noindex = true;
         </div>
     </aside>
 
-    <!-- Nhãn nổi thông minh khi thu gọn menu (Floating Glass Tooltip - Lucian UX/UI) -->
+    <!-- Nhãn nổi thông minh khi thu gọn menu (Floating Glass Tooltip) -->
     <div class="sidebar-floating-tooltip" id="sidebarFloatingTooltip" role="tooltip" aria-hidden="true">
         <span class="tooltip-label"></span>
     </div>
@@ -151,18 +171,28 @@ $noindex = true;
                     <i class="ph ph-plus" aria-hidden="true"></i><span class="btn-add-label"> Thêm giao dịch</span>
                 </a>
 
-                <!-- Công tắc bầu trời Ngày / Đêm Compact (Lucian UX/UI Prompt #021) -->
-                <button class="u021-header-sw theme-toggle-btn" id="themeToggleBtn" type="button" role="switch" aria-checked="false" aria-label="Chuyển chế độ Ngày / Đêm" title="Đổi giao diện Ngày / Đêm (Lucian #021)">
-                    <span class="u021-h-stars" aria-hidden="true"><i></i><i></i><i></i></span>
-                    <span class="u021-h-clouds" aria-hidden="true"><i></i><i></i></span>
-                    <span class="u021-h-knob" aria-hidden="true">
-                        <span class="u021-h-moon"><i></i><i></i></span>
+                <!-- Chuông thông báo: số đỏ = lời mời kết bạn + lời mời vào chuyến đang chờ -->
+                <?php $notifyCount = notification_count(); ?>
+                <a class="btn btn-outline-secondary btn-icon-sm bell-btn<?= active('thong-bao') ?>" href="<?= url('thong-bao') ?>"
+                   aria-label="Thông báo<?= $notifyCount ? ', ' . $notifyCount . ' mới' : '' ?>" title="Thông báo">
+                    <i class="ph ph-bell" aria-hidden="true"></i>
+                    <?php if ($notifyCount > 0): ?>
+                        <span class="bell-badge" aria-hidden="true"><?= $notifyCount > 9 ? '9+' : $notifyCount ?></span>
+                    <?php endif; ?>
+                </a>
+
+                <!-- Công tắc bầu trời Ngày / Đêm Compact -->
+                <button class="tsw-header-sw theme-toggle-btn" id="themeToggleBtn" type="button" role="switch" aria-checked="false" aria-label="Chuyển chế độ Ngày / Đêm" title="Đổi giao diện Ngày / Đêm">
+                    <span class="tsw-h-stars" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="tsw-h-clouds" aria-hidden="true"><i></i><i></i></span>
+                    <span class="tsw-h-knob" aria-hidden="true">
+                        <span class="tsw-h-moon"><i></i><i></i></span>
                     </span>
                 </button>
 
                 <div class="dropdown">
                     <button class="btn p-0 border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Tài khoản">
-                        <span class="avatar"><?= e($initial) ?></span>
+                        <span class="avatar"><?= avatar_inner($user) ?></span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                         <li class="px-3 py-2 border-bottom mb-1">
@@ -188,7 +218,7 @@ $noindex = true;
         </main>
     </div>
 
-    <!-- Lucian UX/UI Prompt #041 · Notched bottom tab bar (Mobile) -->
+    <!-- Thanh tab dưới (điện thoại) -->
     <?php require VIEW_PATH . '/partials/bottom-nav.php'; ?>
 </div>
 
@@ -197,6 +227,9 @@ $noindex = true;
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" defer></script>
 <?php endif; ?>
 <script src="<?= asset('js/app.js') ?>" defer></script>
+<script src="<?= asset('js/chat-badge.js') ?>" defer></script>
+<script src="<?= asset('js/motion.js') ?>" defer></script>
+<script src="<?= asset('js/lumi.js') ?>" defer></script>
 <?php foreach ($scripts ?? [] as $script): ?>
 <script src="<?= asset($script) ?>" defer></script>
 <?php endforeach; ?>

@@ -106,8 +106,7 @@ document.addEventListener('submit', event => {
 });
 
 /**
- * Quản lý Theme: Sáng / Tối với Circular Reveal (Lucian UX/UI Prompt #219)
- * MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#219
+ * Quản lý Theme: Sáng / Tối với 
  */
 function getTheme() {
     return document.documentElement.getAttribute('data-bs-theme') || localStorage.getItem('theme') || 'light';
@@ -119,11 +118,11 @@ function applyThemeDom(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('theme', theme);
 
-    // Đồng bộ trạng thái cho toàn bộ công tắc Day-Night Sky Switch (Lucian Prompt #021)
-    document.querySelectorAll('.u021').forEach(el => {
+    // Đồng bộ trạng thái cho toàn bộ công tắc Day-Night Sky Switch
+    document.querySelectorAll('.tsw').forEach(el => {
         el.classList.toggle('is-night', isDark);
     });
-    document.querySelectorAll('#sidebarThemeSwitchBtn, .u021-sw, #themeToggleBtn, .u021-header-sw, .theme-toggle-btn').forEach(btn => {
+    document.querySelectorAll('#sidebarThemeSwitchBtn, .tsw-sw, #themeToggleBtn, .tsw-header-sw, .theme-toggle-btn').forEach(btn => {
         btn.setAttribute('aria-checked', String(isDark));
         const modeLabel = isDark ? 'Chế độ Ban đêm (Tối)' : 'Chế độ Ban ngày (Sáng)';
         btn.setAttribute('aria-label', modeLabel);
@@ -220,7 +219,7 @@ function toggleThemeWithReveal(originX, originY) {
 }
 
 document.addEventListener('click', event => {
-    const btn = event.target.closest('#themeToggleBtn, .theme-toggle-btn, #sidebarThemeSwitchBtn, .u021-sw, .u021-header-sw');
+    const btn = event.target.closest('#themeToggleBtn, .theme-toggle-btn, #sidebarThemeSwitchBtn, .tsw-sw, .tsw-header-sw');
     if (btn) {
         event.preventDefault();
         const rect = btn.getBoundingClientRect();
@@ -245,7 +244,7 @@ if (document.readyState === 'loading') {
     });
 }
 
-/** Khởi tạo & Điều khiển Glassy SideBar V5 (Lucian UX/UI + Animate UI) */
+/** Khởi tạo & Điều khiển sidebar */
 function initGlassySidebar() {
     const sidebar = document.getElementById('appSidebar');
     if (!sidebar) return;
@@ -406,7 +405,7 @@ function initGlassySidebar() {
         });
     }
 
-    // Điều khiển Nhãn nổi thông minh khi thu gọn menu (Floating Tooltip - Lucian UX/UI #076 & Animate UI)
+    // Điều khiển Nhãn nổi thông minh khi thu gọn menu
     const floatingTooltip = document.getElementById('sidebarFloatingTooltip');
     const tooltipLabel = floatingTooltip ? floatingTooltip.querySelector('.tooltip-label') : null;
     let tooltipShowTimer = null;
@@ -524,7 +523,7 @@ function initGlassySidebar() {
 }
 
 /**
- * Chuyển trang mượt mà & An toàn (Smooth Page Transitions - Animate UI & Lucian UX/UI)
+ * Chuyển trang mượt mà & An toàn (Smooth Page Transitions)
  * - Tự động phát hiện liên kết chuyển trang nội bộ để tạo hiệu ứng mờ dần (120ms exit fade)
  * - Tự động bỏ qua các liên kết đặc biệt: tải file, mở tab mới, phím bổ trợ, mở modal
  * - Có timeout dự phòng và lắng nghe sự kiện pageshow (bfcache) để không bao giờ bị kẹt trắng
@@ -594,7 +593,7 @@ function initPageTransitions() {
                 window.location.href = targetUrl.href;
             };
 
-            // Thời gian chờ trượt thoát 120ms (Animate UI token)
+            // Thời gian chờ trượt thoát 120ms
             setTimeout(navigate, 120);
 
             // Dự phòng an toàn tuyệt đối: huỷ lớp page-exiting sau 450ms nếu trình duyệt chậm

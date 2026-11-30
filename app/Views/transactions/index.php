@@ -2,12 +2,13 @@
 /**
  * Danh sách giao dịch — TV3.
  * Biến: $month, $filters, $result (rows, total, page, pages), $totals, $categories, $wallets
- * Bento Dashboard Style.
+ * Giao diện thẻ số liệu.
  */
 $rows = $result['rows'];
 $query = array_filter([
     'thang' => $month, 'loai' => $filters['type'], 'danh_muc' => $filters['category_id'] ?: '',
     'vi' => $filters['wallet_id'] ?: '', 'q' => $filters['q'],
+    'sx' => $filters['sort'],
 ], fn ($v) => $v !== '' && $v !== null);
 $pageUrl = fn (int $p) => url('giao-dich?' . http_build_query($query + ['trang' => $p]));
 $back = 'giao-dich?' . http_build_query($query + ['trang' => $result['page']]);
@@ -49,6 +50,14 @@ $back = 'giao-dich?' . http_build_query($query + ['trang' => $result['page']]);
                     <?php endforeach; ?>
                 </select>
             </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <label class="form-label" for="fSort">Sắp xếp</label>
+                <select class="form-select" id="fSort" name="sx">
+                    <?php foreach (App\Models\Transaction::SORTS as $key => [$label]): ?>
+                        <option value="<?= e($key) ?>"<?= $filters['sort'] === $key ? ' selected' : '' ?>><?= e($label) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
             <div class="col-12 col-md-8 col-xl-2">
                 <label class="form-label" for="fQ">Tìm ghi chú</label>
                 <input class="form-control" type="search" id="fQ" name="q" value="<?= e($filters['q']) ?>" placeholder="VD: cơm trưa">
@@ -61,7 +70,7 @@ $back = 'giao-dich?' . http_build_query($query + ['trang' => $result['page']]);
     </div>
 </form>
 
-<!-- Bento KPI Tiles -->
+<!-- thẻ KPI Tiles -->
 <div class="row g-3 mb-4">
     <div class="col-sm-4">
         <div class="card h-100">

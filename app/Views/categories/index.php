@@ -2,7 +2,7 @@
 /**
  * Danh mục — TV4. Biến: $groups (expense, income), $icons
  * Thêm: form bên phải. Sửa: hộp thoại (JS điền sẵn dữ liệu từ data-*). Xóa: form POST có xác nhận.
- * Bento Dashboard Style.
+ * Giao diện thẻ số liệu.
  */
 $titles = ['expense' => 'Danh mục chi', 'income' => 'Danh mục thu'];
 $oldForm = $_SESSION['old']['_form'] ?? '';

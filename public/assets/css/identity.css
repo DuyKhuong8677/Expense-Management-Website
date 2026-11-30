@@ -1,0 +1,682 @@
+/*
+ * Bản sắc riêng của giao diện: trang sổ thu chi.
+ * Nạp sau app.css để ghi đè phần bo tròn, bóng mờ, kính mờ và font.
+ */
+
+/* ---- Nền giấy kẻ dòng ---- */
+body {
+    font-family: var(--font);
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 31px,
+        color-mix(in srgb, var(--c-primary) 7%, transparent) 31px,
+        color-mix(in srgb, var(--c-primary) 7%, transparent) 32px
+    );
+    background-attachment: fixed;
+}
+
+/* ---- Chữ ---- */
+h1, h2, h3, .h1, .h2, .h3, .h4,
+.brand-title {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-variation-settings: "SOFT" 30, "WONK" 1;
+}
+
+.money,
+.money-display {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+.money-display {
+    font-weight: 600;
+}
+
+.stat-label {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+}
+
+/* ---- Thẻ: viền mực và bóng đổ cứng ---- */
+.card {
+    border: 1.5px solid var(--c-ink);
+    border-radius: var(--r-md);
+    box-shadow: var(--sh-sm);
+}
+
+.card:hover {
+    box-shadow: var(--sh-md);
+    transform: translate(-1px, -1px);
+}
+
+.card.border-0,
+.card.bg-transparent {
+    border: 0;
+    box-shadow: none;
+    transform: none;
+}
+
+/* ---- Nút giống con dấu ---- */
+.btn {
+    border-radius: var(--r-md);
+    border-width: 1.5px;
+    letter-spacing: 0;
+}
+
+.btn-primary,
+.btn-outline-primary,
+.btn-outline-secondary,
+.btn-danger {
+    border-color: var(--c-ink);
+    box-shadow: 2px 2px 0 var(--c-ink);
+}
+
+.btn-primary:hover,
+.btn-outline-primary:hover,
+.btn-outline-secondary:hover,
+.btn-danger:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--c-ink);
+}
+
+.btn-primary:active,
+.btn-outline-primary:active,
+.btn-outline-secondary:active,
+.btn-danger:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--c-ink);
+}
+
+/* ---- Ô nhập ---- */
+.form-control,
+.form-select {
+    border: 1.5px solid var(--c-text-subtle);
+    border-radius: var(--r-sm);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--c-ink);
+}
+
+/* ---- Thanh bên là bìa sổ: màu nền tối, chữ kem ---- */
+.sidebar.glassy-sidebar {
+    --c-text: #EAF6F0;
+    --c-text-muted: #A7CBBA;
+    --c-surface: #226051;
+    --c-surface-hover: #2A6F5D;
+    --c-surface-elevated: #2A6F5D;
+    --c-line: rgba(234, 246, 240, 0.2);
+    --c-primary: #F7D070;
+    --c-primary-tint: rgba(247, 208, 112, 0.18);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 2px solid var(--c-ink);
+    border-radius: var(--r-lg);
+}
+
+[data-bs-theme="dark"] .sidebar.glassy-sidebar {
+    --c-surface: #19261F;
+    --c-surface-hover: #212F28;
+    --c-surface-elevated: #212F28;
+}
+
+.sidebar .nav-link {
+    border-radius: var(--r-sm);
+}
+
+.brand-logo {
+    border-radius: var(--r-sm);
+    border: 1.5px solid var(--c-ink);
+}
+
+/* ---- Bỏ kính mờ ---- */
+.modal-backdrop,
+.sidebar-backdrop,
+.app-header,
+.public-header {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+.app-header,
+.public-header {
+    background: var(--c-bg);
+    border-bottom: 1.5px solid var(--c-ink);
+}
+
+.modal-content {
+    border: 2px solid var(--c-ink);
+    border-radius: var(--r-md);
+    box-shadow: var(--sh-lg);
+}
+
+/* ---- Trang đăng nhập: bỏ gradient chung ---- */
+.auth-wrap {
+    background: transparent;
+}
+
+
+/* ---- Huy hiệu, bảng ---- */
+.badge {
+    border-radius: var(--r-sm);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+
+.table > :not(caption) > * > * {
+    border-bottom-color: var(--c-line);
+}
+
+.table thead th {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    border-bottom: 1.5px solid var(--c-ink);
+}
+
+/* ---- Tôn trọng người dùng giảm chuyển động ---- */
+@media (prefers-reduced-motion: reduce) {
+    .card:hover,
+    .btn:hover,
+    .btn:active {
+        transform: none;
+    }
+}
+
+/* ---- Nền minh họa cho phần đầu trang chủ ---- */
+.hero {
+    background: url("../img/home-bg.png") center bottom / cover no-repeat;
+    border-bottom: 1.5px solid var(--c-ink);
+    padding-bottom: 120px;
+}
+
+@media (min-width: 992px) {
+    .hero {
+        padding-top: 72px;
+        padding-bottom: 240px;
+    }
+}
+
+[data-bs-theme="dark"] .hero {
+    background-image:
+        linear-gradient(rgba(21, 30, 26, 0.82), rgba(21, 30, 26, 0.82)),
+        url("../img/home-bg.png");
+}
+
+/* ---- Ảnh đại diện ---- */
+.avatar {
+    overflow: hidden;
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.avatar-lg {
+    width: 88px;
+    height: 88px;
+    font-size: 32px;
+    border: 2px solid var(--c-ink);
+    box-shadow: var(--sh-sm);
+}
+
+/* =========================================================
+   Hiệu ứng chuyển động (tắt hết khi bật "giảm chuyển động")
+   ========================================================= */
+@media (prefers-reduced-motion: no-preference) {
+    /* Hiện dần khi cuộn tới: chỉ ẩn trước khi hiện nếu JS đã chạy */
+    .js-motion [data-reveal] {
+        opacity: 0;
+        transform: translateY(22px);
+        transition: opacity 0.6s ease-out, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .js-motion [data-reveal].is-visible {
+        opacity: 1;
+        transform: none;
+    }
+
+    /* Phần đầu trang chủ: chữ và thẻ vào lần lượt */
+    .hero .col-lg-6 > * {
+        animation: heroIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .hero .col-lg-6 > *:nth-child(2) { animation-delay: 0.1s; }
+    .hero .col-lg-6 > *:nth-child(3) { animation-delay: 0.2s; }
+
+    .hero .col-lg-6:last-child > .card {
+        animation: heroIn 0.7s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both, floatY 6s 1s ease-in-out infinite;
+    }
+
+    /* Thanh tiến độ (ngân sách) mọc dài ra từ trái */
+    .progress-bar {
+        transform-origin: left center;
+        animation: growBar 0.9s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    /* Biểu tượng tính năng nảy nhẹ khi rê chuột vào thẻ */
+    .feature-icon {
+        transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+
+    .col-md-4:hover .feature-icon {
+        transform: translateY(-4px) rotate(-6deg) scale(1.08);
+    }
+
+    /* Mục menu: icon nhích khi rê chuột */
+    .sidebar .nav-link i {
+        transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+
+    .sidebar .nav-link:hover i {
+        transform: translateX(2px) scale(1.12);
+    }
+
+    /* Nút tăng nhẹ độ nổi khi rê chuột đã có ở trên; thêm xung cho nút chính ở trang chủ */
+    .hero .btn-primary.btn-lg {
+        animation: heroIn 0.7s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both, pulseRing 2.8s 1.5s ease-out infinite;
+    }
+
+    /* Dòng trong bảng sáng lên khi rê chuột */
+    .table tbody tr {
+        transition: background-color 0.15s ease;
+    }
+
+    .table tbody tr:hover {
+        background-color: var(--c-surface-hover);
+    }
+}
+
+@keyframes heroIn {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+@keyframes growBar {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+@keyframes pulseRing {
+    0% { box-shadow: 2px 2px 0 var(--c-ink), 0 0 0 0 color-mix(in srgb, var(--c-primary) 45%, transparent); }
+    70% { box-shadow: 2px 2px 0 var(--c-ink), 0 0 0 14px transparent; }
+    100% { box-shadow: 2px 2px 0 var(--c-ink), 0 0 0 0 transparent; }
+}
+
+/* =========================================================
+   Hiệu ứng bổ sung ở nhiều trang
+   ========================================================= */
+@media (prefers-reduced-motion: no-preference) {
+    /* ---- Hộp thoại: bật lên có độ nảy ---- */
+    .modal.fade .modal-dialog {
+        transform: translateY(24px) scale(0.94);
+        transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+    }
+
+    .modal.show .modal-dialog {
+        transform: none;
+    }
+
+    /* ---- Thông báo (flash, toast) trượt vào ---- */
+    .alert {
+        animation: slideDownIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+    }
+
+    .toast.show {
+        animation: toastPop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+    }
+
+    /* ---- Ô nhập: nổi nhẹ khi focus, lắc khi sai ---- */
+    .form-control,
+    .form-select {
+        transition: border-color 0.15s ease, box-shadow 0.2s ease, transform 0.2s ease, background-color 0.25s ease;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        transform: translateY(-1px);
+    }
+
+    .form-control.is-invalid,
+    .form-select.is-invalid {
+        animation: shake 0.4s ease both;
+    }
+
+    .invalid-feedback {
+        animation: slideDownIn 0.3s ease both;
+    }
+
+    /* ---- Thẻ danh mục, ví, giao dịch ---- */
+    .cat-card {
+        transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cat-card:hover {
+        transform: translateY(-3px) rotate(-0.4deg);
+    }
+
+    .cat-card:hover .cat-icon {
+        animation: wiggle 0.6s ease;
+    }
+
+    .stat-icon-badge {
+        transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+
+    .card:hover .stat-icon-badge {
+        transform: scale(1.12) rotate(-6deg);
+    }
+
+    /* ---- Trạng thái trống: biểu tượng bồng bềnh ---- */
+    .empty-icon-wrap {
+        animation: floatY 4s ease-in-out infinite;
+    }
+
+    /* ---- Huy hiệu, logo, phân trang ---- */
+    .badge {
+        transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+
+    .badge:hover {
+        transform: scale(1.08);
+    }
+
+    .brand:hover .brand-logo,
+    .public-header .brand:hover i {
+        animation: wiggle 0.6s ease;
+    }
+
+    .page-link {
+        transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .page-link:hover {
+        transform: translateY(-2px);
+    }
+
+    /* ---- Liên kết ở thanh trên và chân trang: gạch chân chạy ra ---- */
+    .public-header nav > a:not(.btn):not(.brand),
+    .public-footer a {
+        background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1.5px;
+        transition: background-size 0.25s ease, color 0.2s ease;
+        padding-bottom: 2px;
+    }
+
+    .public-header nav > a:not(.btn):not(.brand):hover,
+    .public-footer a:hover {
+        background-size: 100% 1.5px;
+    }
+
+    /* ---- Nút: biểu tượng trong nút nhúc nhích khi rê chuột ---- */
+    .btn:hover > i.ph {
+        animation: nudge 0.5s ease;
+    }
+
+    /* ---- Trang đăng nhập, đăng ký ---- */
+    .auth-card {
+        animation: heroIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    /* ---- Thanh tab dưới (điện thoại): nhấn có phản hồi ---- */
+    .bnav-tab:active {
+        transform: scale(0.9);
+    }
+
+    /* ---- Thanh chuyển tab quản trị ---- */
+    .admin-tabs .nav-link {
+        transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .admin-tabs .nav-link:hover {
+        transform: translateY(-2px);
+    }
+
+    /* ---- Gợn sóng khi bấm nút (JS thêm phần tử .ripple) ---- */
+    .btn {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .ripple {
+        position: absolute;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.25;
+        transform: scale(0);
+        animation: rippleOut 0.6s ease-out forwards;
+        pointer-events: none;
+    }
+
+    /* ---- Thẻ nghiêng theo chuột (JS đặt --tilt-x, --tilt-y) ---- */
+    .card[data-tilt] {
+        transition: transform 0.15s ease-out;
+        transform: perspective(800px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
+    }
+}
+
+/* ---- Thanh tiến trình cuộn trang ---- */
+.scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 100%;
+    background: var(--c-primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    z-index: 2000;
+    pointer-events: none;
+}
+
+@keyframes slideDownIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes toastPop {
+    from {
+        opacity: 0;
+        transform: translateX(30px) scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(2px); }
+}
+
+@keyframes wiggle {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-12deg) scale(1.1); }
+    50% { transform: rotate(10deg) scale(1.1); }
+    75% { transform: rotate(-5deg); }
+}
+
+@keyframes nudge {
+    0%, 100% { transform: translateX(0); }
+    40% { transform: translateX(3px); }
+    70% { transform: translateX(-1px); }
+}
+
+@keyframes rippleOut {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+
+/* ---- Tên và khẩu hiệu Lumi ---- */
+.public-header .brand {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.public-header .brand > span {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.public-header .brand > i {
+    align-self: center;
+    color: var(--c-gold);
+}
+
+.brand-slogan {
+    font-size: 12.5px;
+    color: var(--c-text-muted);
+    font-style: italic;
+}
+
+.hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 14px;
+    padding: 4px 12px;
+    border: 1.5px solid var(--c-ink);
+    border-radius: var(--r-full);
+    background: var(--c-gold-tint);
+    color: var(--c-text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+}
+
+.hero-kicker i {
+    color: var(--c-gold);
+}
+
+.brand-title {
+    font-size: 20px;
+    letter-spacing: -0.01em;
+}
+
+/* ---- Chuông thông báo ---- */
+.bell-btn {
+    position: relative;
+    overflow: visible;
+}
+
+.bell-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border: 1.5px solid var(--c-ink);
+    border-radius: var(--r-full);
+    background: #D6404F;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 15px;
+    text-align: center;
+}
+
+/* ---- Chuyến đi: bảng chia tiền và danh sách không tràn ngang trên điện thoại ---- */
+.app-content .min-w-0 {
+    min-width: 0;
+}
+
+/* Ô số tiền trong bảng phải giữ kiểu table-cell, không để .money biến thành inline-block làm vỡ hàng */
+td.money,
+th.money {
+    display: table-cell;
+}
+
+/* Cột dạng d-grid không được nới rộng theo nội dung bên trong (bảng, chữ dài), nếu không trang tràn ngang trên điện thoại */
+.app-content .d-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---- Đăng nhập nhanh bằng Google / Facebook ---- */
+.social-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 14px;
+    color: var(--c-text-muted);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.social-divider::before,
+.social-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--c-line);
+}
+
+.btn-social {
+    padding-top: 9px;
+    padding-bottom: 9px;
+    border: 1.5px solid var(--c-ink);
+    background: var(--c-surface);
+    color: var(--c-text);
+    box-shadow: 2px 2px 0 var(--c-ink);
+}
+
+.btn-social:hover {
+    background: var(--c-surface-hover);
+    color: var(--c-text);
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--c-ink);
+}
+
+.btn-social i {
+    font-size: 20px;
+}
+
+.btn-social-google i {
+    color: #DB4437;
+}
+
+.btn-social-facebook i {
+    color: #1877F2;
+}

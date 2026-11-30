@@ -117,3 +117,50 @@ function active(string $path): string
     $path = trim($path, '/');
     return ($current === $path || ($path !== '' && strpos($current, $path . '/') === 0)) ? ' active' : '';
 }
+
+/** Nội dung bên trong vòng tròn avatar: ảnh đại diện nếu có, không thì chữ cái đầu của tên */
+function avatar_inner(?array $user): string
+{
+    if (!empty($user['avatar'])) {
+        return '<img src="' . e(url($user['avatar'])) . '" alt="" width="36" height="36">';
+    }
+    return e(mb_strtoupper(mb_substr($user['full_name'] ?? '?', 0, 1)));
+}
+
+/** Số đỏ trên chuông thông báo: lời mời kết bạn + lời mời vào chuyến đang chờ người đăng nhập trả lời */
+function notification_count(): int
+{
+    static $count = null;
+    if ($count === null) {
+        $userId = \App\Core\Auth::id();
+        $count = $userId === null
+            ? 0
+            : \App\Models\Friendship::countIncoming($userId) + \App\Models\Trip::countInvitations($userId);
+    }
+    return $count;
+}
+
+/** Tổng số tin nhắn chưa đọc của người đang đăng nhập (số đỏ cạnh mục Tin nhắn) */
+function chat_unread_count(): int
+{
+    static $count = null;
+    if ($count === null) {
+        $userId = \App\Core\Auth::id();
+        $count = $userId === null ? 0 : \App\Models\Chat::unreadTotal($userId);
+    }
+    return $count;
+}
+
+/**
+ * Địa chỉ đầy đủ (có http://tên-miền) của một trang trong website, dùng cho địa chỉ chuyển hướng OAuth.
+ * Đặt 'app.url' trong config (chỉ phần tên miền, ví dụ https://lumi.example.com) nếu website nằm sau proxy.
+ */
+function absolute_url(string $path = ''): string
+{
+    $origin = rtrim((string)config('app.url', ''), '/');
+    if ($origin === '') {
+        $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+        $origin = ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+    }
+    return $origin . url($path);
+}

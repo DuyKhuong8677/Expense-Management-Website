@@ -1,6 +1,6 @@
 /*
  * Trang Tổng quan — TV5. Vẽ biểu đồ tròn chi theo danh mục bằng Chart.js.
- * Chuẩn Bento Dashboard, tương thích mượt mà với Dual Theme.
+ * Biểu đồ Chart.js cho trang tổng quan.
  */
 (function () {
     const canvas = document.getElementById('expenseChart');
@@ -8,8 +8,8 @@
     if (!canvas || !dataEl || typeof Chart === 'undefined') return;
 
     const data = JSON.parse(dataEl.textContent);
-    const lightPalette = ['#0F766E', '#E11D48', '#0284C7', '#D97706', '#7C3AED', '#059669', '#EA580C', '#64748B'];
-    const darkPalette = ['#14B8A6', '#FB7185', '#38BDF8', '#FBBF24', '#A78BFA', '#34D399', '#FB923C', '#94A3B8'];
+    const lightPalette = ['#1B7F5C', '#D6525F', '#3E7FD6', '#E0A21F', '#8E6FD0', '#2FA3A8', '#E07B39', '#7C8F88'];
+    const darkPalette = ['#7BBF9F', '#DE9199', '#9DBBE3', '#D9BC7A', '#B7A8D9', '#7FC1C4', '#E0A47E', '#9BAEA4'];
 
     function isDark() {
         return (document.documentElement.getAttribute('data-bs-theme') || localStorage.getItem('theme')) === 'dark';
@@ -37,7 +37,7 @@
                     position: 'bottom',
                     labels: {
                         color: dark ? '#F1F5F9' : '#0F172A',
-                        font: { family: 'Inter', size: 13 },
+                        font: { family: 'Be Vietnam Pro', size: 13 },
                         boxWidth: 12,
                         padding: 14
                     }

@@ -6,7 +6,7 @@
                     <i class="ph ph-wallet" aria-hidden="true"></i>
                 </div>
                 <h1 class="h2 mb-1">Đăng nhập</h1>
-                <p class="text-muted small">Chào mừng bạn quay lại với Quản lý chi tiêu</p>
+                <p class="text-muted small">Chào mừng bạn quay lại với Lumi</p>
             </div>
 
             <form method="post" action="<?= url('dang-nhap') ?>" novalidate>
@@ -23,6 +23,8 @@
                 </div>
                 <button class="btn btn-primary w-100 py-2" type="submit">Đăng nhập</button>
             </form>
+
+            <?php require VIEW_PATH . '/partials/social-login.php'; ?>
 
             <div class="text-center mt-4 pt-2 border-top">
                 <span class="text-muted small">Chưa có tài khoản?</span>
