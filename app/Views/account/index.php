@@ -62,7 +62,7 @@ $pwInvalid = fn ($k) => $oldForm === 'password' ? has_error($k) : '';
                             <?= $pwErr('current_password') ?>
                         </div>
                     <?php else: ?>
-                        <p class="text-muted small">Tài khoản của bạn đăng nhập bằng Google/Facebook nên chưa có mật khẩu. Đặt mật khẩu để có thể đăng nhập bằng email.</p>
+                        <p class="text-muted small">Tài khoản của bạn đăng nhập bằng Google nên chưa có mật khẩu. Đặt mật khẩu để có thể đăng nhập bằng email.</p>
                     <?php endif; ?>
                     <div class="mb-3">
                         <label class="form-label" for="new_password">Mật khẩu mới</label>
@@ -83,13 +83,13 @@ $pwInvalid = fn ($k) => $oldForm === 'password' ? has_error($k) : '';
         <div class="card mt-3">
             <div class="card-body p-4">
                 <h2 class="h3 mb-1">Đăng nhập nhanh</h2>
-                <p class="text-muted small mb-3">Liên kết Google hoặc Facebook để lần sau đăng nhập bằng một cú bấm.</p>
+                <p class="text-muted small mb-3">Liên kết Google để lần sau đăng nhập bằng một cú bấm.</p>
                 <?php
                 $linkedBy = [];
                 foreach ($social as $s) {
                     $linkedBy[$s['provider']] = $s;
                 }
-                $socialIcons = ['google' => 'google-logo', 'facebook' => 'facebook-logo'];
+                $socialIcons = ['google' => 'google-logo'];
                 ?>
                 <ul class="list-unstyled mb-0 d-grid gap-2">
                     <?php foreach (\App\Core\OAuth::PROVIDERS as $key => $label): $link = $linkedBy[$key] ?? null; ?>

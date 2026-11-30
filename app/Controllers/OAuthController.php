@@ -8,17 +8,16 @@ use App\Models\SocialAccount;
 use App\Models\User;
 
 /**
- * Đăng nhập nhanh bằng Google / Facebook (OAuth 2.0).
+ * Đăng nhập nhanh bằng Google (OAuth 2.0).
  *
- *   GET  /dang-nhap/google | /dang-nhap/facebook                  chuyển sang trang đồng ý của nhà cung cấp
- *   GET  /dang-nhap/google/callback | /dang-nhap/facebook/callback  nhà cung cấp chuyển người dùng về đây
- *   GET  /tai-khoan/lien-ket/google | facebook                    (đã đăng nhập) liên kết thêm tài khoản Google/Facebook
- *   POST /tai-khoan/lien-ket/{id}/go                              hủy một liên kết
+ *   GET  /dang-nhap/google            chuyển sang trang đồng ý của Google
+ *   GET  /dang-nhap/google/callback   Google chuyển người dùng về đây
+ *   GET  /tai-khoan/lien-ket/google   (đã đăng nhập) liên kết thêm tài khoản Google
+ *   POST /tai-khoan/lien-ket/{id}/go  hủy một liên kết
  *
  * Quy tắc gộp tài khoản (để không ai chiếm được tài khoản của người khác bằng email):
  *   - Đã liên kết rồi: đăng nhập vào tài khoản đó.
  *   - Chưa liên kết, email trùng tài khoản có sẵn: chỉ tự gộp khi Google báo email đã xác minh.
- *     Facebook không báo xác minh nên người dùng phải đăng nhập bằng mật khẩu rồi liên kết ở trang Tài khoản.
  *   - Email chưa có trong hệ thống: tạo tài khoản mới (chưa có mật khẩu) kèm ví "Tiền mặt".
  * Tham số state ngẫu nhiên lưu trong session, dùng một lần, hết hạn sau 10 phút (chống giả mạo yêu cầu).
  */
@@ -27,17 +26,14 @@ class OAuthController extends Controller
     private const STATE_TTL = 600;
 
     public function googleStart(): void { $this->start('google', false); }
-    public function facebookStart(): void { $this->start('facebook', false); }
     public function googleLink(): void { $this->requireLogin(); $this->start('google', true); }
-    public function facebookLink(): void { $this->requireLogin(); $this->start('facebook', true); }
     public function googleCallback(): void { $this->callback('google'); }
-    public function facebookCallback(): void { $this->callback('facebook'); }
 
     private function start(string $provider, bool $link): void
     {
         $back = $link ? 'tai-khoan' : 'dang-nhap';
         if (!OAuth::isConfigured($provider)) {
-            flash('warning', 'Đăng nhập bằng ' . OAuth::PROVIDERS[$provider] . ' chưa được cấu hình. Xem hướng dẫn trong docs/HUONG-DAN-CHAY.md (mục Đăng nhập bằng Google, Facebook).');
+            flash('warning', 'Đăng nhập bằng ' . OAuth::PROVIDERS[$provider] . ' chưa được cấu hình. Xem hướng dẫn trong docs/HUONG-DAN-CHAY.md (mục Đăng nhập bằng Google).');
             redirect($back);
         }
 
@@ -54,7 +50,7 @@ class OAuthController extends Controller
         $link = !empty($saved['link']);
         $back = $link ? 'tai-khoan' : 'dang-nhap';
 
-        // Người dùng bấm "Hủy" hoặc từ chối ở trang của Google/Facebook
+        // Người dùng bấm "Hủy" hoặc từ chối ở trang của Google
         if (isset($_GET['error'])) {
             flash('info', 'Bạn đã hủy đăng nhập bằng ' . OAuth::PROVIDERS[$provider] . '.');
             redirect($back);
@@ -83,7 +79,7 @@ class OAuthController extends Controller
         $link ? $this->linkToCurrentUser($provider, $profile) : $this->loginWith($provider, $profile);
     }
 
-    /** Liên kết tài khoản Google/Facebook vào người đang đăng nhập */
+    /** Liên kết tài khoản Google vào người đang đăng nhập */
     private function linkToCurrentUser(string $provider, array $profile): void
     {
         $user = $this->requireLogin();
@@ -111,7 +107,7 @@ class OAuthController extends Controller
         return false;
     }
 
-    /** Đăng nhập (hoặc tạo tài khoản) từ thông tin Google/Facebook */
+    /** Đăng nhập (hoặc tạo tài khoản) từ thông tin Google */
     private function loginWith(string $provider, array $profile): void
     {
         $label = OAuth::PROVIDERS[$provider];

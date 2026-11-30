@@ -1,10 +1,10 @@
 <?php
 /**
- * Nút đăng nhập nhanh bằng Google / Facebook, dùng ở trang Đăng nhập và Đăng ký.
+ * Nút đăng nhập nhanh bằng Google, dùng ở trang Đăng nhập và Đăng ký.
  * Chỉ hiện nhà cung cấp đã cấu hình (hoặc tất cả khi bật debug, để thấy nút lúc demo).
  */
 $socialProviders = \App\Core\OAuth::visibleProviders();
-$socialIcons = ['google' => 'google-logo', 'facebook' => 'facebook-logo'];
+$socialIcons = ['google' => 'google-logo'];
 if ($socialProviders): ?>
     <div class="social-divider" role="separator"><span>hoặc tiếp tục với</span></div>
     <div class="d-grid gap-2">

@@ -2,19 +2,18 @@
 namespace App\Core;
 
 /**
- * Đăng nhập bằng Google và Facebook theo chuẩn OAuth 2.0 (luồng "authorization code"), không dùng thư viện ngoài.
+ * Đăng nhập bằng Google theo chuẩn OAuth 2.0 (luồng "authorization code"), không dùng thư viện ngoài.
  *
  * Cấu hình trong config/config.php:
  *   'oauth' => [
- *       'google'   => ['client_id' => '...', 'client_secret' => '...'],
- *       'facebook' => ['app_id' => '...', 'app_secret' => '...'],
+ *       'google' => ['client_id' => '...', 'client_secret' => '...'],
  *   ]
  * Địa chỉ chuyển hướng (redirect URI) phải đăng ký đúng như hàm redirectUri() trả về, xem docs/HUONG-DAN-CHAY.md.
- * Địa chỉ các máy chủ của Google/Facebook có thể ghi đè bằng khóa 'endpoints' (chỉ dùng khi chạy thử với máy chủ giả).
+ * Địa chỉ các máy chủ của Google có thể ghi đè bằng khóa 'endpoints' (chỉ dùng khi chạy thử với máy chủ giả).
  */
 class OAuth
 {
-    public const PROVIDERS = ['google' => 'Google', 'facebook' => 'Facebook'];
+    public const PROVIDERS = ['google' => 'Google'];
 
     private const DEFAULTS = [
         'google' => [
@@ -23,23 +22,15 @@ class OAuth
             'userinfo'  => 'https://openidconnect.googleapis.com/v1/userinfo',
             'scope'     => 'openid email profile',
         ],
-        'facebook' => [
-            'authorize' => 'https://www.facebook.com/v19.0/dialog/oauth',
-            'token'     => 'https://graph.facebook.com/v19.0/oauth/access_token',
-            'userinfo'  => 'https://graph.facebook.com/v19.0/me',
-            'scope'     => 'email,public_profile',
-        ],
     ];
 
     /** Cấu hình của một nhà cung cấp: id ứng dụng, khóa bí mật và các địa chỉ máy chủ */
     private static function settings(string $provider): array
     {
         $cfg = config('oauth.' . $provider, []);
-        $idKey = $provider === 'google' ? 'client_id' : 'app_id';
-        $secretKey = $provider === 'google' ? 'client_secret' : 'app_secret';
         return [
-            'id'     => trim((string)($cfg[$idKey] ?? '')),
-            'secret' => trim((string)($cfg[$secretKey] ?? '')),
+            'id'     => trim((string)($cfg['client_id'] ?? '')),
+            'secret' => trim((string)($cfg['client_secret'] ?? '')),
         ] + array_merge(self::DEFAULTS[$provider], (array)($cfg['endpoints'] ?? []));
     }
 
@@ -59,13 +50,13 @@ class OAuth
         return array_filter(self::PROVIDERS, fn ($label, $p) => self::isConfigured($p) || $debug, ARRAY_FILTER_USE_BOTH);
     }
 
-    /** Địa chỉ Google/Facebook sẽ chuyển người dùng về sau khi đồng ý, phải trùng với địa chỉ đã đăng ký */
+    /** Địa chỉ Google sẽ chuyển người dùng về sau khi đồng ý, phải trùng với địa chỉ đã đăng ký */
     public static function redirectUri(string $provider): string
     {
         return absolute_url('dang-nhap/' . $provider . '/callback');
     }
 
-    /** Địa chỉ trang đồng ý của Google/Facebook, kèm state chống giả mạo yêu cầu (CSRF) */
+    /** Địa chỉ trang đồng ý của Google, kèm state chống giả mạo yêu cầu (CSRF) */
     public static function authorizeUrl(string $provider, string $state): string
     {
         $s = self::settings($provider);
@@ -75,10 +66,8 @@ class OAuth
             'response_type' => 'code',
             'scope'         => $s['scope'],
             'state'         => $state,
+            'prompt'        => 'select_account', // luôn cho chọn tài khoản Google
         ];
-        if ($provider === 'google') {
-            $params['prompt'] = 'select_account'; // luôn cho chọn tài khoản Google
-        }
         return $s['authorize'] . (str_contains($s['authorize'], '?') ? '&' : '?') . http_build_query($params);
     }
 
@@ -91,31 +80,21 @@ class OAuth
     {
         $s = self::settings($provider);
 
-        $tokenParams = [
+        $token = self::http('POST', $s['token'], [
             'client_id'     => $s['id'],
             'client_secret' => $s['secret'],
             'code'          => $code,
             'redirect_uri'  => self::redirectUri($provider),
-        ];
-        if ($provider === 'google') {
-            $token = self::http('POST', $s['token'], $tokenParams + ['grant_type' => 'authorization_code']);
-        } else {
-            $token = self::http('GET', $s['token'], $tokenParams);
-        }
+            'grant_type'    => 'authorization_code',
+        ]);
         $accessToken = (string)($token['access_token'] ?? '');
         if ($accessToken === '') {
             throw new \RuntimeException('Không nhận được access_token từ ' . $provider);
         }
 
-        if ($provider === 'google') {
-            $info = self::http('GET', $s['userinfo'], [], ['Authorization: Bearer ' . $accessToken]);
-            $id = (string)($info['sub'] ?? '');
-            $verified = filter_var($info['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN);
-        } else {
-            $info = self::http('GET', $s['userinfo'], ['fields' => 'id,name,email', 'access_token' => $accessToken]);
-            $id = (string)($info['id'] ?? '');
-            $verified = false; // Facebook không báo email đã xác minh hay chưa nên không tự gộp vào tài khoản có sẵn
-        }
+        $info = self::http('GET', $s['userinfo'], [], ['Authorization: Bearer ' . $accessToken]);
+        $id = (string)($info['sub'] ?? '');
+        $verified = filter_var($info['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN);
         if ($id === '') {
             throw new \RuntimeException('Phản hồi từ ' . $provider . ' thiếu id người dùng');
         }
@@ -130,13 +109,34 @@ class OAuth
         ];
     }
 
-    /** Gọi HTTP bằng cURL (có kiểm tra chứng chỉ SSL), trả về mảng đã giải mã từ JSON */
+    /** Gọi HTTP (cURL nếu có, không thì stream của PHP; luôn kiểm tra chứng chỉ SSL), trả về mảng đã giải mã từ JSON */
     private static function http(string $method, string $url, array $params = [], array $headers = []): array
     {
+        if ($method === 'GET' && $params) {
+            $url .= (str_contains($url, '?') ? '&' : '?') . http_build_query($params);
+        }
+        $headers = array_merge(['Accept: application/json'], $headers);
+
+        // XAMPP trên Windows hay không nạp được curl trong Apache (lệch phiên bản DLL), khi đó dùng stream của PHP
+        [$status, $body, $error] = function_exists('curl_init')
+            ? self::sendWithCurl($method, $url, $params, $headers)
+            : self::sendWithStream($method, $url, $params, $headers);
+
+        if ($body === false) {
+            throw new \RuntimeException('Lỗi kết nối tới ' . parse_url($url, PHP_URL_HOST) . ': ' . $error);
+        }
+        $data = json_decode((string)$body, true);
+        if ($status < 200 || $status >= 300 || !is_array($data)) {
+            throw new \RuntimeException('Phản hồi không hợp lệ (' . $status . ') từ ' . parse_url($url, PHP_URL_HOST));
+        }
+        return $data;
+    }
+
+    /** @return array{0:int,1:string|false,2:string} mã HTTP, nội dung, lỗi */
+    private static function sendWithCurl(string $method, string $url, array $params, array $headers): array
+    {
         $ch = curl_init();
-        if ($method === 'GET') {
-            $url .= ($params ? (str_contains($url, '?') ? '&' : '?') . http_build_query($params) : '');
-        } else {
+        if ($method !== 'GET') {
             curl_setopt($ch, CURLOPT_POST, true);
             curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($params));
         }
@@ -147,20 +147,50 @@ class OAuth
             CURLOPT_TIMEOUT        => 15,
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_SSL_VERIFYHOST => 2,
-            CURLOPT_HTTPHEADER     => array_merge(['Accept: application/json'], $headers),
+            CURLOPT_HTTPHEADER     => $headers,
         ]);
         $body = curl_exec($ch);
         $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $error = curl_error($ch);
         curl_close($ch);
+        return [$status, $body, $error];
+    }
 
-        if ($body === false) {
-            throw new \RuntimeException('Lỗi kết nối tới ' . parse_url($url, PHP_URL_HOST) . ': ' . $error);
+    /** @return array{0:int,1:string|false,2:string} mã HTTP, nội dung, lỗi */
+    private static function sendWithStream(string $method, string $url, array $params, array $headers): array
+    {
+        $http = [
+            'method'        => $method,
+            'timeout'       => 15,
+            'ignore_errors' => true, // vẫn đọc nội dung khi mã 4xx/5xx
+        ];
+        if ($method !== 'GET') {
+            $headers[] = 'Content-Type: application/x-www-form-urlencoded';
+            $http['content'] = http_build_query($params);
         }
-        $data = json_decode((string)$body, true);
-        if ($status < 200 || $status >= 300 || !is_array($data)) {
-            throw new \RuntimeException('Phản hồi không hợp lệ (' . $status . ') từ ' . parse_url($url, PHP_URL_HOST));
+        $http['header'] = implode("\r\n", $headers);
+        $context = stream_context_create([
+            'http' => $http,
+            'ssl'  => ['verify_peer' => true, 'verify_peer_name' => true],
+        ]);
+
+        $error = '';
+        set_error_handler(static function (int $no, string $message) use (&$error): bool {
+            $error = $message;
+            return true;
+        });
+        try {
+            $body = file_get_contents($url, false, $context);
+        } finally {
+            restore_error_handler();
         }
-        return $data;
+
+        $status = 0;
+        foreach ($http_response_header ?? [] as $line) {
+            if (preg_match('#^HTTP/\S+\s+(\d{3})#', $line, $m)) {
+                $status = (int)$m[1]; // lấy dòng trạng thái cuối cùng (sau chuyển hướng)
+            }
+        }
+        return [$status, $body, $error];
     }
 }

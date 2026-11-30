@@ -74,7 +74,7 @@ class AccountController extends Controller
         $user = $this->requireLogin();
         $profile = User::findById((int)$user['id']);
 
-        // Tài khoản tạo bằng Google/Facebook chưa có mật khẩu: cho đặt luôn, không đòi mật khẩu cũ
+        // Tài khoản tạo bằng Google chưa có mật khẩu: cho đặt luôn, không đòi mật khẩu cũ
         $hasPassword = User::hasPassword($profile);
 
         $rules = [

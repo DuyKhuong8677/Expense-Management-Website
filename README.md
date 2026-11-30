@@ -66,7 +66,7 @@ Không có Apache? Chạy tạm bằng server có sẵn của PHP: `php -S local
 | TV4 | Ví, danh mục, ngân sách | `feature/vi-ngan-sach` |
 | TV5 | Tổng quan, báo cáo, xuất CSV | `feature/bao-cao` |
 | TV6 | Giao diện chung, trang công khai, SEO | `feature/giao-dien` |
-| Nhóm | Bạn bè, thông báo, chuyến đi nhóm, nhắn tin, đăng nhập Google/Facebook | `feature/chuyen-di` |
+| Nhóm | Bạn bè, thông báo, chuyến đi nhóm, nhắn tin, đăng nhập Google | `feature/chuyen-di` |
 
 Mỗi module đã có controller và trang chờ ghi rõ việc cần làm (đăng nhập rồi bấm vào menu để xem).
 
@@ -178,7 +178,7 @@ public function index(): void
 | `conversations` | Cuộc trò chuyện: `direct` (chat đôi, `direct_key` chống tạo trùng) hoặc `group` (nhóm có tên, `created_by` là trưởng nhóm) |
 | `conversation_members` | Thành viên mỗi cuộc trò chuyện; `last_read_id` là tin đã đọc cuối cùng (để đếm tin chưa đọc) |
 | `messages` | Tin nhắn, lấy tin mới bằng `id` tăng dần |
-| `social_accounts` | Liên kết tài khoản với Google/Facebook (`provider`, `provider_user_id`); `users.password_hash` NULL nghĩa là tài khoản chưa có mật khẩu |
+| `social_accounts` | Liên kết tài khoản với Google (`provider`, `provider_user_id`); `users.password_hash` NULL nghĩa là tài khoản chưa có mật khẩu |
 
 **Chuyến đi nhóm:** chênh lệch của mỗi người = góp quỹ + tự trả − phải chịu; quỹ còn dư nằm ở trưởng đoàn nên được trừ vào chênh lệch của trưởng đoàn (tổng chênh lệch cả nhóm luôn bằng 0). Khi chốt chuyến, mỗi người có phần phải chịu > 0 được tạo một giao dịch chi (danh mục mặc định "Du lịch") trong ví đang dùng đầu tiên của họ.
 

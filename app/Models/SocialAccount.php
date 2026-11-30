@@ -4,11 +4,11 @@ namespace App\Models;
 use App\Core\Database;
 
 /**
- * Bảng social_accounts: liên kết tài khoản Lumi với Google/Facebook (mỗi người một liên kết cho mỗi nhà cung cấp).
+ * Bảng social_accounts: liên kết tài khoản Lumi với Google (mỗi người một liên kết cho mỗi nhà cung cấp).
  */
 class SocialAccount
 {
-    /** Tìm liên kết theo id do Google/Facebook cấp; trả về dòng kèm id người dùng Lumi */
+    /** Tìm liên kết theo id do Google cấp; trả về dòng kèm id người dùng Lumi */
     public static function find(string $provider, string $providerUserId): ?array
     {
         return Database::fetch(

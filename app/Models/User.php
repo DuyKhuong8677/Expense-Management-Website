@@ -46,7 +46,7 @@ class User
     }
 
     /**
-     * Tạo tài khoản từ Google/Facebook: chưa có mật khẩu (password_hash NULL), vẫn có ví "Tiền mặt" như đăng ký thường.
+     * Tạo tài khoản từ Google: chưa có mật khẩu (password_hash NULL), vẫn có ví "Tiền mặt" như đăng ký thường.
      */
     public static function registerSocial(string $fullName, string $email): int
     {
@@ -63,7 +63,7 @@ class User
         });
     }
 
-    /** Tài khoản đã có mật khẩu chưa (tạo bằng Google/Facebook thì chưa) */
+    /** Tài khoản đã có mật khẩu chưa (tạo bằng Google thì chưa) */
     public static function hasPassword(array $user): bool
     {
         return !empty($user['password_hash']);

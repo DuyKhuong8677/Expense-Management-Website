@@ -17,10 +17,9 @@ return [
         'user' => 'root',
         'pass' => '',                                   // XAMPP/Laragon mặc định để trống
     ],
-    // Đăng nhập bằng Google / Facebook (để trống thì nút chỉ hiện khi debug = true và bấm vào sẽ báo chưa cấu hình).
-    // Cách lấy mã: xem docs/HUONG-DAN-CHAY.md, mục "Đăng nhập bằng Google, Facebook".
+    // Đăng nhập bằng Google (để trống thì nút chỉ hiện khi debug = true và bấm vào sẽ báo chưa cấu hình).
+    // Cách lấy mã: xem docs/HUONG-DAN-CHAY.md, mục "Đăng nhập bằng Google".
     'oauth' => [
         'google'   => ['client_id' => '', 'client_secret' => ''],
-        'facebook' => ['app_id' => '', 'app_secret' => ''],
     ],
 ];

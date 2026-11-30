@@ -107,36 +107,41 @@ Vào trình duyệt, mở: **http://localhost/Expense-Management-Website/**
 
 Muốn xem dữ liệu trong CSDL: mở **http://localhost/phpmyadmin**, bấm `expense_management` ở cột trái.
 
-### Đăng nhập bằng Google, Facebook (không bắt buộc)
+### Đăng nhập bằng Google (không bắt buộc)
 
-Trang Đăng nhập và Đăng ký có sẵn nút **Tiếp tục với Google** và **Tiếp tục với Facebook**. Khi chưa điền mã (mặc định), bấm nút chỉ hiện thông báo "chưa được cấu hình" và các chức năng khác vẫn chạy bình thường. Muốn dùng thật, mỗi máy tự tạo ứng dụng và điền mã vào `config/config.php` (file này không được commit):
+Trang Đăng nhập và Đăng ký có sẵn nút **Tiếp tục với Google**. Khi chưa điền mã (mặc định), bấm nút chỉ hiện thông báo "chưa được cấu hình" và các chức năng khác vẫn chạy bình thường. Muốn dùng thật, điền mã vào `config/config.php` (file này không được commit, gửi mã riêng cho nhau, không đưa lên GitHub):
 
 ```php
 'oauth' => [
-    'google'   => ['client_id' => 'xxxx.apps.googleusercontent.com', 'client_secret' => 'xxxx'],
-    'facebook' => ['app_id' => '1234567890', 'app_secret' => 'xxxx'],
+    'google' => ['client_id' => 'xxxx.apps.googleusercontent.com', 'client_secret' => 'xxxx'],
 ],
 ```
 
-**Địa chỉ chuyển hướng (Redirect URI)** phải ghi đúng từng ký tự khi đăng ký ứng dụng:
+**Địa chỉ chuyển hướng (Authorized redirect URI)** phải ghi đúng từng ký tự (không có `/` ở cuối, dùng `localhost` chứ không dùng `127.0.0.1`):
 
-| Cách chạy | Địa chỉ cho Google | Địa chỉ cho Facebook |
-| --- | --- | --- |
-| XAMPP | `http://localhost/Expense-Management-Website/dang-nhap/google/callback` | `http://localhost/Expense-Management-Website/dang-nhap/facebook/callback` |
-| `php -S localhost:8000` | `http://localhost:8000/dang-nhap/google/callback` | `http://localhost:8000/dang-nhap/facebook/callback` |
-| Hosting có HTTPS | `https://ten-mien/dang-nhap/google/callback` | `https://ten-mien/dang-nhap/facebook/callback` |
+| Cách chạy | Địa chỉ chuyển hướng |
+| --- | --- |
+| XAMPP | `http://localhost/Expense-Management-Website/dang-nhap/google/callback` |
+| XAMPP, mở qua `/public/` | `http://localhost/Expense-Management-Website/public/dang-nhap/google/callback` |
+| `php -S localhost:8000` | `http://localhost:8000/dang-nhap/google/callback` |
+| Hosting có HTTPS | `https://ten-mien/dang-nhap/google/callback` |
 
-**Google:** vào https://console.cloud.google.com → tạo Project → *APIs & Services* → *OAuth consent screen* (chọn External, thêm email của bạn vào *Test users*) → *Credentials* → *Create credentials* → *OAuth client ID* → loại *Web application* → dán địa chỉ chuyển hướng ở bảng trên vào *Authorized redirect URIs*. Lấy *Client ID* và *Client secret* điền vào `google`.
+**Tạo mã:** vào https://console.cloud.google.com → tạo Project → *Google Auth Platform* → *Get started* (chọn External) → *Audience* → *Test users*: thêm Gmail của những người được đăng nhập thử → *Clients* → *Create client* → loại *Web application* → dán địa chỉ ở bảng trên vào *Authorized redirect URIs* (ô *Authorized JavaScript origins* để trống hoặc ghi `http://localhost`) → *Create*. Copy *Client ID* và *Client secret* ngay (đóng hộp thoại là không xem lại được secret). Google có thể mất vài phút mới nhận địa chỉ mới.
 
-**Facebook:** vào https://developers.facebook.com → *My Apps* → *Create App* (chọn đăng nhập bằng Facebook) → thêm sản phẩm *Facebook Login* → *Settings* → dán địa chỉ chuyển hướng vào *Valid OAuth Redirect URIs*. Lấy *App ID* và *App Secret* ở *App settings → Basic* điền vào `facebook`. Khi ứng dụng còn ở chế độ *Development*, chỉ tài khoản có vai trò Admin/Developer/Tester của ứng dụng mới đăng nhập được.
+Khi ứng dụng còn ở chế độ *Testing*, chỉ email trong *Test users* đăng nhập được; muốn mọi Gmail đều vào được thì bấm *Publish app* ở mục *Audience*.
 
 Nếu website nằm sau proxy hoặc tên miền khác với địa chỉ bạn gõ, thêm `'url' => 'https://ten-mien'` vào khối `'app'` để địa chỉ chuyển hướng được tạo đúng.
+
+**Lỗi thường gặp:**
+- `Error 400: redirect_uri_mismatch`: bấm "thông tin chi tiết về lỗi" trên trang Google, copy đúng địa chỉ `redirect_uri=...` vào *Authorized redirect URIs*, lưu rồi đợi vài phút.
+- `Error 403: access_denied`: email chưa có trong *Test users*.
+- Lumi báo "Không kết nối được với Google": xem dòng `[OAuth google]` trong `storage/logs/php-error.log`. Trên XAMPP, Apache thường không nạp được tiện ích curl; Lumi tự chuyển sang cách gọi khác nên không cần sửa XAMPP.
 
 **Cách hệ thống gộp tài khoản (để không ai chiếm được tài khoản của người khác):**
 - Đã liên kết rồi: vào đúng tài khoản đó.
 - Email chưa có trong hệ thống: tạo tài khoản mới (chưa có mật khẩu, có thể đặt sau ở trang **Tài khoản**) kèm ví "Tiền mặt".
-- Email trùng một tài khoản có sẵn: Google (báo email đã xác minh) thì tự gộp. Facebook không báo xác minh nên không tự gộp, người dùng đăng nhập bằng mật khẩu rồi bấm **Liên kết** ở trang **Tài khoản**.
-- Trang **Tài khoản** có mục **Đăng nhập nhanh** để liên kết thêm hoặc hủy liên kết. Không hủy được liên kết cuối cùng khi tài khoản chưa có mật khẩu.
+- Email trùng một tài khoản có sẵn: Google báo email đã xác minh thì tự gộp vào tài khoản đó.
+- Trang **Tài khoản** có mục **Đăng nhập nhanh** để liên kết hoặc hủy liên kết. Không hủy được liên kết khi tài khoản chưa có mật khẩu.
 
 ---
 
