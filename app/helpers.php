@@ -135,7 +135,9 @@ function notification_count(): int
         $userId = \App\Core\Auth::id();
         $count = $userId === null
             ? 0
-            : \App\Models\Friendship::countIncoming($userId) + \App\Models\Trip::countInvitations($userId);
+            : \App\Models\Friendship::countIncoming($userId)
+                + \App\Models\Trip::countInvitations($userId)
+                + \App\Models\Trip::countPendingRepayments($userId);
     }
     return $count;
 }

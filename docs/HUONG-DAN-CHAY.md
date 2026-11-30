@@ -83,7 +83,7 @@ C:\xampp\php\php.exe database/demo_seed.php
 - Lệnh thứ nhất in ra các dòng `Đã chạy: 001_create_users.sql` … `011_create_social_login.sql`, rồi `Xong, chạy 11 migration.` (nếu máy bạn đã chạy từ trước thì chỉ thấy các file mới)
 - Lệnh thứ hai in ra `Đã tạo tài khoản demo: demo@chitieu.local / Demo@123 với 29 giao dịch.` và dòng `Đã tạo 4 bạn demo ... 2 chuyến đi và 1 lời mời kết bạn.`
 
-`migrate.php` tạo CSDL `expense_management`, 17 bảng, danh mục mặc định và tài khoản admin.
+`migrate.php` tạo CSDL `expense_management`, 18 bảng, danh mục mặc định và tài khoản admin.
 `demo_seed.php` tạo một tài khoản có sẵn ví, giao dịch, ngân sách, cùng 4 bạn demo và 2 chuyến đi nhóm, 2 cuộc trò chuyện để thử cho nhanh. Chạy lại lệnh này lúc nào cũng được, nó sẽ xóa và tạo lại toàn bộ các tài khoản demo.
 
 ---
@@ -104,6 +104,8 @@ Vào trình duyệt, mở: **http://localhost/Expense-Management-Website/**
 **Thử nhắn tin:** đăng nhập `demo@` (An) rồi vào **Tin nhắn**: có chat đôi với Bình (còn 1 tin chưa đọc, hiện số đỏ ở menu) và nhóm "Hội đi Đà Lạt". Mở trang bằng hai trình duyệt khác nhau (hoặc cửa sổ ẩn danh) với `demo@` và `binh@` để thấy tin nhắn đến sau vài giây. Ở trang **Bạn bè** bấm "Nhắn tin" bên cạnh một người bạn để mở chat.
 
 **Thử chuyến đi nhóm:** đăng nhập `demo@` (An) rồi vào **Chuyến đi** → "Đà Lạt 3 ngày 2 đêm" để xem quỹ chung, khoản chi và bảng chia tiền (bấm Chốt chuyến sẽ ghi phần chi vào Giao dịch của từng người; chạy lại `demo_seed.php` để làm lại). Chuông trên header của An có số đỏ 2: lời mời kết bạn của Mai và lời mời vào chuyến "Vũng Tàu cuối tuần". Đăng nhập `binh@`, `chi@`, `dung@` hoặc `mai@` (cùng mật khẩu) để thử từ phía các thành viên khác.
+
+**Thử trả tiền lại:** ở chuyến Đà Lạt, An đang giữ quỹ dư nên còn phải trả Bình và Chi. Mục **Ai còn phải đưa ai** có nút **Tôi đã trả** (người nợ bấm, chờ người nhận xác nhận) và **Đã nhận** (người nhận bấm, tính ngay); mục **Trả tiền lại** để ghi trả một phần hoặc xem lịch sử. Dữ liệu mẫu: An đã trả Dũng 290.000 ₫ (Dũng đã xác nhận) và báo đã trả Bình 680.000 ₫. Đăng nhập `binh@` sẽ thấy chuông có số đỏ, vào **Thông báo** bấm **Đã nhận** hoặc **Chưa nhận được**. Chỉ khoản đã xác nhận mới làm giảm nợ; chuyến đã chốt vẫn ghi trả tiền được.
 
 Muốn xem dữ liệu trong CSDL: mở **http://localhost/phpmyadmin**, bấm `expense_management` ở cột trái.
 
@@ -202,7 +204,7 @@ Rồi lên trang GitHub của repo, bấm **Compare & pull request** để mở 
 | Giao diện trang | `app/Views/<module>/index.php` |
 | Màu, cỡ chữ | `public/assets/css/variables.css` (chỉ dùng biến có sẵn) |
 | JavaScript của trang | `public/assets/js/<module>.js` |
-| Thêm hoặc sửa bảng | Tạo file mới `database/migrations/012_....sql`, **không sửa file đã có** |
+| Thêm hoặc sửa bảng | Tạo file mới `database/migrations/013_....sql`, **không sửa file đã có** |
 
 Quy ước code chi tiết (bảo mật, số tiền, giao diện) xem trong `README.md`, mục 4.
 

@@ -142,6 +142,9 @@ $tripExpenses = [
 foreach ($tripExpenses as [$paidBy, $amount, $note, $ago, $shareIds]) {
     Trip::addExpense($dalat, $paidBy, $amount, $note, $day($ago), $paidBy ?? $userId, $shareIds);
 }
+// Trả tiền lại: An (giữ quỹ dư) đã trả đủ cho Dũng (Dũng xác nhận), còn khoản trả Bình đang chờ Bình xác nhận
+Trip::addRepayment($dalat, $userId, $ids['dung'], 290000, 'Chuyển khoản', $ids['dung'], true);
+Trip::addRepayment($dalat, $userId, $ids['binh'], 680000, 'Chuyển khoản Momo', $userId, false);
 
 // Chuyến "Vũng Tàu cuối tuần" do Mai tạo, mời An. An chưa là bạn của Mai nên phải đồng ý ở Thông báo
 $vungtau = Trip::create(

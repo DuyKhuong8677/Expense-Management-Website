@@ -102,6 +102,9 @@ $router->post('/chuyen-di/khoan-chi/{id}/xoa', [TripController::class, 'deleteEx
 $router->post('/chuyen-di/gop-quy/{id}/xoa', [TripController::class, 'deleteContribution']);
 $router->post('/chuyen-di/loi-moi/{id}/dong-y', [TripController::class, 'acceptInvite']);
 $router->post('/chuyen-di/loi-moi/{id}/tu-choi', [TripController::class, 'declineInvite']);
+$router->post('/chuyen-di/{id}/tra-tien', [TripController::class, 'addRepayment']);
+$router->post('/chuyen-di/tra-tien/{id}/xac-nhan', [TripController::class, 'confirmRepayment']);
+$router->post('/chuyen-di/tra-tien/{id}/xoa', [TripController::class, 'deleteRepayment']);
 
 // ---- Nhắn tin: chat đôi và nhóm chat ----
 $router->get('/tin-nhan', [ChatController::class, 'index']);

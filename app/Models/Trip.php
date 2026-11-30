@@ -4,13 +4,15 @@ namespace App\Models;
 use App\Core\Database;
 
 /**
- * Chuyến đi nhóm: bảng trips, trip_members, trip_contributions, trip_expenses, trip_expense_shares.
+ * Chuyến đi nhóm: bảng trips, trip_members, trip_contributions, trip_expenses, trip_expense_shares, trip_repayments.
  *
  * Cách tính tiền (mọi số đều là số nguyên đồng):
  *   phải chịu   = tổng phần của người đó trong các khoản chi
- *   chênh lệch  = góp quỹ + tự trả − phải chịu     (dương: được nhận lại, âm: phải đưa thêm)
+ *   chênh lệch  = góp quỹ + tự trả − phải chịu + đã trả lại − đã nhận lại
+ *                 (dương: được nhận lại, âm: phải đưa thêm; chỉ tính khoản trả lại đã được người nhận xác nhận)
  *   quỹ còn dư  = tổng góp − tổng chi từ quỹ, đang nằm ở trưởng đoàn nên trừ vào chênh lệch của trưởng đoàn.
- * Vì tổng các phần chịu = tổng khoản chi nên tổng chênh lệch của cả nhóm luôn bằng 0.
+ * Vì tổng các phần chịu = tổng khoản chi, và mỗi khoản trả lại cộng cho người này bao nhiêu thì trừ người kia
+ * bấy nhiêu, nên tổng chênh lệch của cả nhóm luôn bằng 0.
  */
 class Trip
 {
@@ -113,15 +115,16 @@ class Trip
         );
     }
 
-    /** Người này đã có tiền liên quan trong chuyến (góp quỹ, tự trả hoặc có phần chịu) thì không được bỏ */
+    /** Người này đã có tiền liên quan trong chuyến (góp quỹ, tự trả, có phần chịu hoặc trả tiền lại) thì không được bỏ */
     public static function hasMoney(int $tripId, int $userId): bool
     {
         $row = Database::fetch(
             'SELECT (SELECT COUNT(*) FROM trip_contributions WHERE trip_id = ? AND user_id = ?)
                   + (SELECT COUNT(*) FROM trip_expenses WHERE trip_id = ? AND paid_by = ?)
                   + (SELECT COUNT(*) FROM trip_expense_shares s JOIN trip_expenses e ON e.id = s.expense_id
-                     WHERE e.trip_id = ? AND s.user_id = ?) AS n',
-            [$tripId, $userId, $tripId, $userId, $tripId, $userId]
+                     WHERE e.trip_id = ? AND s.user_id = ?)
+                  + (SELECT COUNT(*) FROM trip_repayments WHERE trip_id = ? AND (from_user = ? OR to_user = ?)) AS n',
+            [$tripId, $userId, $tripId, $userId, $tripId, $userId, $tripId, $userId, $userId]
         );
         return (int)$row['n'] > 0;
     }
@@ -305,25 +308,118 @@ class Trip
         Database::query('DELETE FROM trip_expenses WHERE id = ?', [$id]);
     }
 
+    // ---- Trả tiền lại ----
+
+    /** Các lần trả tiền lại của chuyến, mới nhất trước, kèm tên người trả và người nhận */
+    public static function repayments(int $tripId): array
+    {
+        return Database::fetchAll(
+            'SELECT r.id, r.from_user, r.to_user, r.amount, r.note, r.status, r.created_by, r.created_at, r.confirmed_at,
+                    f.full_name AS from_name, t.full_name AS to_name
+             FROM trip_repayments r
+             JOIN users f ON f.id = r.from_user
+             JOIN users t ON t.id = r.to_user
+             WHERE r.trip_id = ? ORDER BY r.created_at DESC, r.id DESC',
+            [$tripId]
+        );
+    }
+
+    public static function findRepayment(int $id): ?array
+    {
+        return Database::fetch(
+            'SELECT id, trip_id, from_user, to_user, amount, status, created_by FROM trip_repayments WHERE id = ?',
+            [$id]
+        );
+    }
+
+    /**
+     * Ghi một lần trả tiền lại. $confirmed = true khi chính người nhận ghi ("Đã nhận"),
+     * false khi người trả ghi ("Tôi đã trả"), phải chờ người nhận xác nhận. Trả về id dòng mới.
+     */
+    public static function addRepayment(int $tripId, int $fromUser, int $toUser, int $amount, ?string $note, int $createdBy, bool $confirmed): int
+    {
+        $note = $note !== null ? trim($note) : '';
+        return Database::insert(
+            'INSERT INTO trip_repayments (trip_id, from_user, to_user, amount, note, status, created_by, confirmed_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ' . ($confirmed ? 'NOW()' : 'NULL') . ')',
+            [$tripId, $fromUser, $toUser, $amount, $note !== '' ? $note : null, $confirmed ? 'confirmed' : 'pending', $createdBy]
+        );
+    }
+
+    /** Người nhận xác nhận đã nhận tiền. Trả về false nếu không phải người nhận hoặc đã xác nhận rồi */
+    public static function confirmRepayment(int $id, int $userId): bool
+    {
+        return Database::query(
+            "UPDATE trip_repayments SET status = 'confirmed', confirmed_at = NOW()
+             WHERE id = ? AND to_user = ? AND status = 'pending'",
+            [$id, $userId]
+        )->rowCount() > 0;
+    }
+
+    public static function deleteRepayment(int $id): void
+    {
+        Database::query('DELETE FROM trip_repayments WHERE id = ?', [$id]);
+    }
+
+    /** Các khoản người khác báo đã trả cho người này, đang chờ người này xác nhận (hiện ở Thông báo) */
+    public static function pendingRepaymentsFor(int $userId): array
+    {
+        return Database::fetchAll(
+            "SELECT r.id, r.trip_id, r.amount, r.note, r.created_at, f.full_name AS from_name, t.name AS trip_name
+             FROM trip_repayments r
+             JOIN users f ON f.id = r.from_user
+             JOIN trips t ON t.id = r.trip_id
+             WHERE r.to_user = ? AND r.status = 'pending'
+             ORDER BY r.created_at DESC, r.id DESC",
+            [$userId]
+        );
+    }
+
+    public static function countPendingRepayments(int $userId): int
+    {
+        return (int)Database::fetch(
+            "SELECT COUNT(*) AS n FROM trip_repayments WHERE to_user = ? AND status = 'pending'",
+            [$userId]
+        )['n'];
+    }
+
     // ---- Tổng kết và chia tiền ----
 
     /**
      * Tính tổng kết cho một chuyến.
-     * $members: kết quả members(), $contributions: contributions(), $expenses: expenses().
+     * $members: kết quả members(), $contributions: contributions(), $expenses: expenses(), $repayments: repayments().
      * Trả về:
-     *   rows              [user_id => name, contributed, paid, owed, balance] cho thành viên đã tham gia
+     *   rows              [user_id => name, contributed, paid, owed, repaid, received, balance] cho thành viên đã tham gia
+     *                     (repaid/received: tổng đã trả lại / đã nhận lại, chỉ tính khoản đã xác nhận)
      *   totalContributed, fundSpent, fundRemaining (có thể âm: quỹ chi quá số đã góp), totalExpense
-     *   transfers         [from, to, amount] gợi ý ai đưa ai bao nhiêu
+     *   transfers         [from, to, amount, pending] gợi ý ai còn phải đưa ai bao nhiêu;
+     *                     pending = số tiền người trả đã báo trả cho đúng người đó nhưng người nhận chưa xác nhận
      */
-    public static function summary(array $trip, array $members, array $contributions, array $expenses): array
+    public static function summary(array $trip, array $members, array $contributions, array $expenses, array $repayments = []): array
     {
         $rows = [];
         foreach ($members as $m) {
             if ($m['status'] === 'joined') {
                 $rows[(int)$m['user_id']] = [
                     'user_id' => (int)$m['user_id'], 'name' => $m['full_name'], 'is_owner' => (bool)$m['is_owner'],
-                    'contributed' => 0, 'paid' => 0, 'owed' => 0, 'balance' => 0,
+                    'contributed' => 0, 'paid' => 0, 'owed' => 0, 'repaid' => 0, 'received' => 0, 'balance' => 0,
                 ];
+            }
+        }
+
+        $pendingPairs = [];
+        foreach ($repayments as $p) {
+            $from = (int)$p['from_user'];
+            $to = (int)$p['to_user'];
+            if ($p['status'] !== 'confirmed') {
+                $pendingPairs[$from . '-' . $to] = ($pendingPairs[$from . '-' . $to] ?? 0) + (int)$p['amount'];
+                continue;
+            }
+            if (isset($rows[$from])) {
+                $rows[$from]['repaid'] += (int)$p['amount'];
+            }
+            if (isset($rows[$to])) {
+                $rows[$to]['received'] += (int)$p['amount'];
             }
         }
 
@@ -353,12 +449,18 @@ class Trip
 
         $fundRemaining = $totalContributed - $fundSpent;
         foreach ($rows as $userId => &$r) {
-            $r['balance'] = $r['contributed'] + $r['paid'] - $r['owed'];
+            $r['balance'] = $r['contributed'] + $r['paid'] - $r['owed'] + $r['repaid'] - $r['received'];
             if ($userId === (int)$trip['owner_id']) {
                 $r['balance'] -= $fundRemaining; // quỹ dư đang nằm ở trưởng đoàn
             }
         }
         unset($r);
+
+        $transfers = self::suggestTransfers(array_map(fn ($r) => $r['balance'], $rows));
+        foreach ($transfers as &$t) {
+            $t['pending'] = $pendingPairs[$t['from'] . '-' . $t['to']] ?? 0;
+        }
+        unset($t);
 
         return [
             'rows'             => $rows,
@@ -366,7 +468,7 @@ class Trip
             'fundSpent'        => $fundSpent,
             'fundRemaining'    => $fundRemaining,
             'totalExpense'     => $totalExpense,
-            'transfers'        => self::suggestTransfers(array_map(fn ($r) => $r['balance'], $rows)),
+            'transfers'        => $transfers,
         ];
     }
 

@@ -128,7 +128,7 @@ storage/logs/    log lỗi PHP
 **Dữ liệu**
 - Số tiền lưu dạng số nguyên VNĐ (`BIGINT`), kiểm tra bằng luật `money` của `Validator`.
 - Ngày trong JS: dùng `todayISO()`, **không** dùng `new Date().toISOString()` (bị lùi 1 ngày do múi giờ).
-- Cần thêm/sửa bảng: tạo file migration mới số tiếp theo (`012_add_xxx.sql`). Không sửa file đã merge.
+- Cần thêm/sửa bảng: tạo file migration mới số tiếp theo (`013_add_xxx.sql`). Không sửa file đã merge.
 
 **Giao diện** (theo tài liệu Quy tắc thiết kế)
 - Màu, cỡ chữ, bo góc, khoảng cách: chỉ dùng biến trong `public/assets/css/variables.css`.
@@ -175,6 +175,7 @@ public function index(): void
 | `trip_contributions` | Góp quỹ chung: ai góp bao nhiêu |
 | `trip_expenses` | Khoản chi của chuyến; `paid_by` NULL = trả từ quỹ chung |
 | `trip_expense_shares` | Phần mỗi người phải chịu trong một khoản chi (tổng các phần = số tiền khoản chi) |
+| `trip_repayments` | Trả tiền lại trong chuyến: ai trả ai bao nhiêu, `pending` (chờ người nhận xác nhận) hoặc `confirmed` (đã tính vào chênh lệch) |
 | `conversations` | Cuộc trò chuyện: `direct` (chat đôi, `direct_key` chống tạo trùng) hoặc `group` (nhóm có tên, `created_by` là trưởng nhóm) |
 | `conversation_members` | Thành viên mỗi cuộc trò chuyện; `last_read_id` là tin đã đọc cuối cùng (để đếm tin chưa đọc) |
 | `messages` | Tin nhắn, lấy tin mới bằng `id` tăng dần |

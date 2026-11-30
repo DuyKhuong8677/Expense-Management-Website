@@ -1,8 +1,8 @@
 <?php
 /**
  * Chi tiết chuyến đi.
- * Biến: $trip, $userId, $isOwner, $members, $contributions, $expenses, $summary, $addable.
- * Ba form (member, expense, contribution) dùng _form trong old input để hiện lỗi đúng form.
+ * Biến: $trip, $userId, $isOwner, $members, $contributions, $expenses, $repayments, $summary, $addable.
+ * Bốn form (member, expense, contribution, repayment) dùng _form trong old input để hiện lỗi đúng form.
  */
 $open = $trip['status'] === 'open';
 $oldForm = $_SESSION['old']['_form'] ?? '';
@@ -25,6 +25,7 @@ $signed = function (int $n): string {
     return ($n > 0 ? '+' : ($n < 0 ? '−' : '')) . money(abs($n));
 };
 $checkedShares = $oldForm === 'expense' ? array_map('intval', (array)($_SESSION['old']['shares'] ?? [])) : null;
+$others = array_values(array_filter($joined, fn ($m) => (int)$m['user_id'] !== $userId));
 ?>
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
     <div class="d-flex flex-wrap align-items-center gap-3 text-muted small">
@@ -54,7 +55,7 @@ $checkedShares = $oldForm === 'expense' ? array_map('intval', (array)($_SESSION[
 <?php if (!$open): ?>
     <div class="alert alert-success d-flex align-items-center gap-2">
         <i class="ph ph-seal-check fs-4" aria-hidden="true"></i>
-        <span>Chuyến đã chốt<?= $trip['settled_at'] ? ' ngày ' . e(vn_date($trip['settled_at'])) : '' ?>. Phần chi của mỗi người đã được ghi vào Giao dịch (danh mục Du lịch). Chuyến chỉ còn để xem.</span>
+        <span>Chuyến đã chốt<?= $trip['settled_at'] ? ' ngày ' . e(vn_date($trip['settled_at'])) : '' ?>. Phần chi của mỗi người đã được ghi vào Giao dịch (danh mục Du lịch). Chuyến chỉ còn để xem, nhưng mọi người vẫn ghi được việc trả tiền lại cho nhau.</span>
     </div>
 <?php endif; ?>
 
@@ -95,6 +96,7 @@ $checkedShares = $oldForm === 'expense' ? array_map('intval', (array)($_SESSION[
                                 <th class="text-end">Góp quỹ</th>
                                 <th class="text-end">Tự trả</th>
                                 <th class="text-end">Phải chịu</th>
+                                <th class="text-end">Trả/nhận lại</th>
                                 <th class="text-end">Chênh lệch</th>
                             </tr>
                         </thead>
@@ -105,6 +107,7 @@ $checkedShares = $oldForm === 'expense' ? array_map('intval', (array)($_SESSION[
                                     <td class="money"><?= e(money($r['contributed'])) ?></td>
                                     <td class="money"><?= e(money($r['paid'])) ?></td>
                                     <td class="money"><?= e(money($r['owed'])) ?></td>
+                                    <td class="money text-muted"><?= $r['repaid'] || $r['received'] ? e($signed($r['repaid'] - $r['received'])) : e(money(0)) ?></td>
                                     <td class="money fw-semibold <?= $r['balance'] > 0 ? 'money-income' : ($r['balance'] < 0 ? 'money-expense' : '') ?>"><?= e($signed($r['balance'])) ?></td>
                                 </tr>
                             <?php endforeach; ?>
@@ -112,30 +115,155 @@ $checkedShares = $oldForm === 'expense' ? array_map('intval', (array)($_SESSION[
                     </table>
                 </div>
                 <p class="text-muted small mt-3 mb-0">
-                    Chênh lệch = góp quỹ + tự trả − phải chịu. Số dương là được nhận lại, số âm là phải đưa thêm.
+                    Chênh lệch = góp quỹ + tự trả − phải chịu + đã trả lại − đã nhận lại. Số dương là được nhận lại, số âm là phải đưa thêm.
+                    Tiền trả lại chỉ được tính khi người nhận đã xác nhận.
                     <?php if ($fundRemaining !== 0): ?>
                         Quỹ <?= $fundRemaining > 0 ? 'còn dư' : 'đang thiếu' ?> <strong><?= e(money(abs($fundRemaining))) ?></strong> đang ở trưởng đoàn nên đã được tính vào chênh lệch của
                         <?= e($trip['owner_name']) ?>.
                     <?php endif; ?>
                 </p>
 
-                <h3 class="h4 mt-4 mb-2">Ai đưa ai</h3>
+                <h3 class="h4 mt-4 mb-2">Ai còn phải đưa ai</h3>
                 <?php if (!$summary['transfers']): ?>
-                    <p class="text-muted mb-0"><?= $expenses ? 'Mọi người đã hòa, không ai phải đưa thêm.' : 'Chưa có khoản chi nào để chia.' ?></p>
+                    <p class="text-muted mb-0"><?= $expenses ? ($repayments ? 'Mọi người đã trả đủ cho nhau. Xong!' : 'Mọi người đã hòa, không ai phải đưa thêm.') : 'Chưa có khoản chi nào để chia.' ?></p>
                 <?php else: ?>
                     <ul class="list-unstyled mb-0 d-grid gap-2">
-                        <?php foreach ($summary['transfers'] as $t): ?>
-                            <li class="d-flex flex-wrap align-items-center gap-2 border rounded p-2">
-                                <strong><?= e($names[$t['from']] ?? '') ?></strong>
-                                <i class="ph ph-arrow-right text-muted" aria-hidden="true"></i>
-                                <strong><?= e($names[$t['to']] ?? '') ?></strong>
-                                <span class="money money-expense ms-auto fw-semibold"><?= e(money($t['amount'])) ?></span>
+                        <?php foreach ($summary['transfers'] as $t):
+                            $fromName = $names[$t['from']] ?? '';
+                            $toName = $names[$t['to']] ?? '';
+                            $left = max(0, $t['amount'] - $t['pending']); // còn lại sau khi trừ phần đã báo trả, chờ xác nhận
+                            ?>
+                            <li class="border rounded p-2">
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <strong><?= $t['from'] === $userId ? 'Bạn' : e($fromName) ?></strong>
+                                    <i class="ph ph-arrow-right text-muted" aria-hidden="true"></i>
+                                    <strong><?= $t['to'] === $userId ? 'Bạn' : e($toName) ?></strong>
+                                    <span class="money money-expense ms-auto fw-semibold"><?= e(money($t['amount'])) ?></span>
+                                </div>
+                                <?php if ($t['pending'] > 0): ?>
+                                    <div class="small text-muted mt-1"><i class="ph ph-hourglass-medium" aria-hidden="true"></i> Đã báo trả <?= e(money($t['pending'])) ?>, chờ <?= $t['to'] === $userId ? 'bạn' : e($toName) ?> xác nhận</div>
+                                <?php endif; ?>
+                                <?php if ($t['from'] === $userId && $left > 0): ?>
+                                    <form class="mt-2" method="post" action="<?= url('chuyen-di/' . (int)$trip['id'] . '/tra-tien') ?>"
+                                          data-confirm="Ghi là bạn đã trả <?= e(money($left)) ?> cho <?= e($toName) ?>? <?= e($toName) ?> sẽ được báo để xác nhận.">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="huong" value="tra">
+                                        <input type="hidden" name="partner_id" value="<?= (int)$t['to'] ?>">
+                                        <input type="hidden" name="amount" value="<?= (int)$left ?>">
+                                        <button class="btn btn-sm btn-primary" type="submit"><i class="ph ph-paper-plane-tilt" aria-hidden="true"></i> <span>Tôi đã trả <?= e(money($left)) ?></span></button>
+                                    </form>
+                                <?php elseif ($t['to'] === $userId && $left > 0): ?>
+                                    <form class="mt-2" method="post" action="<?= url('chuyen-di/' . (int)$trip['id'] . '/tra-tien') ?>"
+                                          data-confirm="Ghi là bạn đã nhận <?= e(money($left)) ?> từ <?= e($fromName) ?>?">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="huong" value="nhan">
+                                        <input type="hidden" name="partner_id" value="<?= (int)$t['from'] ?>">
+                                        <input type="hidden" name="amount" value="<?= (int)$left ?>">
+                                        <button class="btn btn-sm btn-outline-primary" type="submit"><i class="ph ph-hand-coins" aria-hidden="true"></i> <span>Đã nhận <?= e(money($left)) ?></span></button>
+                                    </form>
+                                <?php endif; ?>
                             </li>
                         <?php endforeach; ?>
                     </ul>
+                    <p class="text-muted small mt-2 mb-0">Trả một phần hoặc số khác? Dùng mục <strong>Trả tiền lại</strong> bên dưới.</p>
                 <?php endif; ?>
             </div>
         </div>
+
+        <!-- Trả tiền lại -->
+        <?php if ($repayments || ($expenses && $others)): ?>
+            <div class="card" id="tra-tien">
+                <div class="card-body">
+                    <h2 class="h3 mb-3">Trả tiền lại <span class="badge bg-light text-secondary border"><?= count($repayments) ?></span></h2>
+                    <?php if (!$repayments): ?>
+                        <p class="text-muted">Chưa ai trả tiền lại. Ai đã chuyển khoản hoặc đưa tiền mặt cho nhau thì ghi ở đây để số nợ giảm xuống.</p>
+                    <?php else: ?>
+                        <ul class="list-unstyled d-grid gap-2">
+                            <?php foreach ($repayments as $p):
+                                $pending = $p['status'] === 'pending';
+                                $iAmTo = (int)$p['to_user'] === $userId;
+                                $iAmFrom = (int)$p['from_user'] === $userId;
+                                ?>
+                                <li class="d-flex flex-wrap align-items-center gap-2 border rounded p-2">
+                                    <div class="flex-fill min-w-0">
+                                        <div>
+                                            <strong><?= $iAmFrom ? 'Bạn' : e($p['from_name']) ?></strong>
+                                            <i class="ph ph-arrow-right text-muted" aria-hidden="true"></i>
+                                            <strong><?= $iAmTo ? 'Bạn' : e($p['to_name']) ?></strong>
+                                            <?php if ($pending): ?>
+                                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle ms-1">Chờ xác nhận</span>
+                                            <?php else: ?>
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle ms-1">Đã nhận</span>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div class="small text-muted text-truncate"><?= e(vn_date($pending ? $p['created_at'] : ($p['confirmed_at'] ?? $p['created_at']))) ?><?= $p['note'] ? ' · ' . e($p['note']) : '' ?></div>
+                                    </div>
+                                    <div class="money fw-semibold text-nowrap<?= $pending ? ' text-muted' : '' ?>"><?= e(money((int)$p['amount'])) ?></div>
+                                    <?php if ($pending && $iAmTo): ?>
+                                        <form method="post" action="<?= url('chuyen-di/tra-tien/' . (int)$p['id'] . '/xac-nhan') ?>">
+                                            <?= csrf_field() ?>
+                                            <button class="btn btn-sm btn-primary" type="submit"><i class="ph ph-check" aria-hidden="true"></i> <span>Xác nhận</span></button>
+                                        </form>
+                                    <?php endif; ?>
+                                    <?php if (($pending && ($iAmTo || $iAmFrom)) || (!$pending && $iAmTo)):
+                                        $label = $pending ? ($iAmTo ? 'Chưa nhận được' : 'Hủy') : 'Hủy xác nhận';
+                                        $question = $pending
+                                            ? ($iAmTo ? 'Báo là bạn chưa nhận được khoản này?' : 'Hủy khoản bạn đã báo trả?')
+                                            : 'Hủy xác nhận? Số tiền này sẽ được tính lại là chưa trả.';
+                                        ?>
+                                        <form method="post" action="<?= url('chuyen-di/tra-tien/' . (int)$p['id'] . '/xoa') ?>" data-confirm="<?= e($question) ?>">
+                                            <?= csrf_field() ?>
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit"><?= e($label) ?></button>
+                                        </form>
+                                    <?php endif; ?>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+
+                    <?php if ($others): ?>
+                        <hr>
+                        <h3 class="h4 mb-2">Ghi trả tiền</h3>
+                        <form method="post" action="<?= url('chuyen-di/' . (int)$trip['id'] . '/tra-tien') ?>" novalidate>
+                            <?= csrf_field() ?>
+                            <?php $dirOld = $oldForm === 'repayment' ? (string)($_SESSION['old']['huong'] ?? 'tra') : 'tra'; ?>
+                            <div class="row g-2">
+                                <div class="col-sm-4">
+                                    <label class="form-label small" for="repDir">Loại</label>
+                                    <select class="form-select<?= $bad('repayment', 'huong') ?>" id="repDir" name="huong">
+                                        <option value="tra"<?= $dirOld === 'tra' ? ' selected' : '' ?>>Tôi đã trả cho</option>
+                                        <option value="nhan"<?= $dirOld === 'nhan' ? ' selected' : '' ?>>Tôi đã nhận từ</option>
+                                    </select>
+                                    <?= $err('repayment', 'huong') ?>
+                                </div>
+                                <div class="col-sm-4">
+                                    <label class="form-label small" for="repPartner">Người</label>
+                                    <?php $partnerOld = $oldForm === 'repayment' ? (int)($_SESSION['old']['partner_id'] ?? 0) : 0; ?>
+                                    <select class="form-select<?= $bad('repayment', 'partner_id') ?>" id="repPartner" name="partner_id">
+                                        <?php foreach ($others as $m): ?>
+                                            <option value="<?= (int)$m['user_id'] ?>"<?= $partnerOld === (int)$m['user_id'] ? ' selected' : '' ?>><?= e($m['full_name']) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <?= $err('repayment', 'partner_id') ?>
+                                </div>
+                                <div class="col-sm-4">
+                                    <label class="form-label small" for="repAmount">Số tiền (₫)</label>
+                                    <input class="form-control js-money<?= $bad('repayment', 'amount') ?>" id="repAmount" name="amount" inputmode="numeric" autocomplete="off" value="<?= $val('repayment', 'amount') ?>" placeholder="0" required>
+                                    <?= $err('repayment', 'amount') ?>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small" for="repNote">Ghi chú <span class="text-muted fw-normal">(không bắt buộc)</span></label>
+                                    <input class="form-control<?= $bad('repayment', 'note') ?>" id="repNote" name="note" maxlength="150" value="<?= $val('repayment', 'note') ?>" placeholder="VD: Chuyển khoản Momo">
+                                    <?= $err('repayment', 'note') ?>
+                                </div>
+                            </div>
+                            <div class="form-text mb-3">"Tôi đã trả cho" cần người nhận bấm Xác nhận mới được tính. "Tôi đã nhận từ" được tính ngay.</div>
+                            <button class="btn btn-outline-primary w-100" type="submit"><i class="ph ph-hand-coins" aria-hidden="true"></i> <span>Ghi trả tiền</span></button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endif; ?>
 
         <!-- Khoản chi -->
         <div class="card">
@@ -223,7 +351,7 @@ $checkedShares = $oldForm === 'expense' ? array_map('intval', (array)($_SESSION[
                 <ul class="list-unstyled d-grid gap-2 mb-0">
                     <?php foreach ($members as $m):
                         $r = $rows[(int)$m['user_id']] ?? null;
-                        $hasMoney = $r && ($r['contributed'] || $r['paid'] || $r['owed']);
+                        $hasMoney = $r && ($r['contributed'] || $r['paid'] || $r['owed'] || $r['repaid'] || $r['received']);
                         $removable = $isOwner && $open && !$m['is_owner'] && !$hasMoney;
                         ?>
                         <li class="d-flex align-items-center gap-2 border rounded p-2">

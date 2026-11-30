@@ -22,9 +22,12 @@ use App\Models\User;
  *   POST /chuyen-di/khoan-chi/{id}/xoa        xóa khoản chi (người ghi hoặc trưởng đoàn)
  *   POST /chuyen-di/gop-quy/{id}/xoa          xóa lần góp quỹ (người ghi hoặc trưởng đoàn)
  *   POST /chuyen-di/loi-moi/{id}/dong-y|tu-choi   trả lời lời mời vào chuyến (id là dòng trip_members)
+ *   POST /chuyen-di/{id}/tra-tien             ghi "Tôi đã trả cho ..." (chờ xác nhận) hoặc "Tôi đã nhận từ ..."
+ *   POST /chuyen-di/tra-tien/{id}/xac-nhan    người nhận xác nhận đã nhận tiền
+ *   POST /chuyen-di/tra-tien/{id}/xoa         hủy / báo chưa nhận được một lần trả tiền
  *
  * Người ngoài chuyến (hoặc mới được mời, chưa đồng ý) xem chuyến sẽ nhận 404.
- * Chuyến đã chốt chỉ xem, mọi thao tác ghi đều bị chặn.
+ * Chuyến đã chốt chỉ xem, mọi thao tác ghi đều bị chặn, trừ việc trả tiền lại cho nhau.
  */
 class TripController extends Controller
 {
@@ -70,7 +73,8 @@ class TripController extends Controller
         $members = Trip::members($id);
         $contributions = Trip::contributions($id);
         $expenses = Trip::expenses($id);
-        $summary = Trip::summary($trip, $members, $contributions, $expenses);
+        $repayments = Trip::repayments($id);
+        $summary = Trip::summary($trip, $members, $contributions, $expenses, $repayments);
 
         // Bạn bè chưa có trong chuyến (kể cả đang chờ đồng ý) để chọn thêm
         $memberIds = array_map('intval', array_column($members, 'user_id'));
@@ -87,6 +91,7 @@ class TripController extends Controller
             'members'       => $members,
             'contributions' => $contributions,
             'expenses'      => $expenses,
+            'repayments'    => $repayments,
             'summary'       => $summary,
             'addable'       => $addable,
             'scripts'       => ['js/trips.js'],
@@ -299,6 +304,107 @@ class TripController extends Controller
         Trip::deleteExpense($expenseId);
         flash('success', 'Đã xóa khoản chi.');
         redirect('chuyen-di/' . $trip['id']);
+    }
+
+    // ---- Trả tiền lại ----
+
+    /**
+     * Ghi một lần trả tiền lại giữa mình và một thành viên khác. Vẫn ghi được sau khi chuyến đã chốt.
+     *   huong = tra   "Tôi đã trả cho ..."  → chờ người nhận xác nhận
+     *   huong = nhan  "Tôi đã nhận từ ..."  → tính ngay (chính người nhận ghi)
+     */
+    public function addRepayment(int $id): void
+    {
+        [$userId] = $this->loadTrip($id);
+        $joined = $this->joinedIds($id);
+
+        $v = Validator::make($_POST, [
+            'huong'      => 'required|in:tra,nhan',
+            'partner_id' => 'required|int',
+            'amount'     => 'required|money',
+            'note'       => 'max:150',
+        ], ['huong' => 'Loại', 'partner_id' => 'Người', 'amount' => 'Số tiền', 'note' => 'Ghi chú']);
+        $errors = $v->errors();
+        $partnerId = (int)($_POST['partner_id'] ?? 0);
+        if (!isset($errors['partner_id']) && ($partnerId === $userId || !in_array($partnerId, $joined, true))) {
+            $errors['partner_id'] = 'Hãy chọn một thành viên khác trong chuyến.';
+        }
+        if ($errors) {
+            $this->fail($id, 'repayment', $errors);
+        }
+
+        $amount = Validator::toMoney($_POST['amount']);
+        $iPaid = $_POST['huong'] === 'tra';
+        Trip::addRepayment(
+            $id,
+            $iPaid ? $userId : $partnerId,
+            $iPaid ? $partnerId : $userId,
+            $amount,
+            $_POST['note'] ?? null,
+            $userId,
+            !$iPaid
+        );
+        flash('success', $iPaid
+            ? 'Đã ghi bạn trả ' . money($amount) . '. Khoản này được tính khi người nhận bấm Xác nhận.'
+            : 'Đã ghi bạn nhận ' . money($amount) . '.');
+        redirect('chuyen-di/' . $id);
+    }
+
+    /** Người nhận xác nhận đã nhận tiền (từ trang chuyến hoặc trang Thông báo) */
+    public function confirmRepayment(int $repaymentId): void
+    {
+        [$userId, $trip, $row] = $this->loadRepayment($repaymentId);
+        if ((int)$row['to_user'] !== $userId) {
+            $this->forbidden();
+            exit;
+        }
+        if (Trip::confirmRepayment($repaymentId, $userId)) {
+            flash('success', 'Đã xác nhận nhận ' . money((int)$row['amount']) . '.');
+        } else {
+            flash('info', 'Khoản này đã được xác nhận rồi.');
+        }
+        $this->backFromRepayment((int)$trip['id']);
+    }
+
+    /**
+     * Xóa một lần trả tiền lại.
+     *   Đang chờ:      người trả hủy, hoặc người nhận từ chối ("Chưa nhận được").
+     *   Đã xác nhận:   chỉ người nhận được hủy (vì người nhận là người đã xác nhận).
+     */
+    public function deleteRepayment(int $repaymentId): void
+    {
+        [$userId, $trip, $row] = $this->loadRepayment($repaymentId);
+        $isReceiver = (int)$row['to_user'] === $userId;
+        $isPayer = (int)$row['from_user'] === $userId;
+        $allowed = $row['status'] === 'pending' ? ($isReceiver || $isPayer) : $isReceiver;
+        if (!$allowed) {
+            $this->forbidden();
+            exit;
+        }
+        Trip::deleteRepayment($repaymentId);
+        flash('success', $row['status'] === 'pending' && $isReceiver && !$isPayer
+            ? 'Đã báo chưa nhận được khoản ' . money((int)$row['amount']) . '.'
+            : 'Đã xóa khoản trả tiền.');
+        $this->backFromRepayment((int)$trip['id']);
+    }
+
+    /** Lấy dòng trả tiền và chuyến của nó (người xem phải là thành viên), không có thì 404 */
+    private function loadRepayment(int $repaymentId): array
+    {
+        $row = Trip::findRepayment($repaymentId);
+        if ($row === null) {
+            $this->requireLogin();
+            $this->notFound();
+            exit;
+        }
+        [$userId, $trip] = $this->loadTrip((int)$row['trip_id']);
+        return [$userId, $trip, $row];
+    }
+
+    /** Bấm từ trang Thông báo thì quay lại Thông báo, còn lại về trang chuyến */
+    private function backFromRepayment(int $tripId): void
+    {
+        redirect(($_POST['back'] ?? '') === 'thong-bao' ? 'thong-bao' : 'chuyen-di/' . $tripId);
     }
 
     // ---- Chốt và xóa chuyến ----
