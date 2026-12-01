@@ -41,21 +41,21 @@ $bad = fn ($k) => $oldForm === 'trip' ? has_error($k) : '';
             <div class="card-body">
                 <h2 class="h3 mb-1">Tạo chuyến đi</h2>
                 <p class="text-muted small mb-3">Bạn sẽ là trưởng đoàn và giữ quỹ chung của chuyến.</p>
-                <form method="post" action="<?= url('chuyen-di') ?>" novalidate>
+                <form method="post" action="<?= url('chuyen-di') ?>" novalidate data-validate>
                     <?= csrf_field() ?>
                     <div class="mb-3">
                         <label class="form-label" for="tripName">Tên chuyến đi</label>
-                        <input class="form-control<?= $bad('name') ?>" id="tripName" name="name" maxlength="150" value="<?= $o('name') ?>" placeholder="VD: Đà Lạt 3 ngày 2 đêm" required>
+                        <input class="form-control<?= $bad('name') ?>" id="tripName" data-rules="required|max:150" data-label="Tên chuyến đi" name="name" maxlength="150" value="<?= $o('name') ?>" placeholder="VD: Đà Lạt 3 ngày 2 đêm" required>
                         <?= $err('name') ?>
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="tripStart">Ngày đi</label>
-                        <input class="form-control<?= $bad('start_date') ?>" id="tripStart" name="start_date" type="date" value="<?= $o('start_date', date('Y-m-d')) ?>" required>
+                        <input class="form-control<?= $bad('start_date') ?>" id="tripStart" data-after-message="Ngày về phải bằng hoặc sau ngày đi." data-rules="required|date" data-label="Ngày đi" name="start_date" type="date" value="<?= $o('start_date', date('Y-m-d')) ?>" required>
                         <?= $err('start_date') ?>
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="tripEnd">Ngày về <span class="text-muted fw-normal">(không bắt buộc)</span></label>
-                        <input class="form-control<?= $bad('end_date') ?>" id="tripEnd" name="end_date" type="date" value="<?= $o('end_date') ?>">
+                        <input class="form-control<?= $bad('end_date') ?>" id="tripEnd" data-rules="date|after_or_equal:start_date" data-label="Ngày về" name="end_date" type="date" value="<?= $o('end_date') ?>">
                         <?= $err('end_date') ?>
                     </div>
                     <button class="btn btn-primary w-100" type="submit"><i class="ph ph-plus" aria-hidden="true"></i> <span>Tạo chuyến</span></button>

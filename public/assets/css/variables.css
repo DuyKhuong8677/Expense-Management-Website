@@ -75,7 +75,7 @@
     --c-line: #CFE5DA;
     --c-line-light: #E3F0E9;
 
-    --c-income: #1F8A5B;
+    --c-income: #1B7C51; /* đậm hơn #1F8A5B để chữ trên nền trắng đạt tương phản 5.2:1 (chuẩn WCAG AA: 4.5:1) */
     --c-income-tint: #E1F4EA;
     --c-expense: #C94453;          /* hồng san hô đậm */
     --c-expense-hover: #AB3441;

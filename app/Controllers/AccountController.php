@@ -36,7 +36,7 @@ class AccountController extends Controller
         $user = $this->requireLogin();
         $id = (int)$user['id'];
 
-        $v = Validator::make($_POST, ['full_name' => 'required|max:100'], ['full_name' => 'Họ tên']);
+        $v = Validator::make($_POST, ['full_name' => 'required|max:100|name'], ['full_name' => 'Họ tên']);
         $errors = $v->errors();
 
         $avatar = $user['avatar'];

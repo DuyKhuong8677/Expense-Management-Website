@@ -9,27 +9,27 @@
                 <p class="text-muted small">Miễn phí và bắt đầu quản lý thu chi ngay hôm nay</p>
             </div>
 
-            <form method="post" action="<?= url('dang-ky') ?>" novalidate>
+            <form method="post" action="<?= url('dang-ky') ?>" novalidate data-validate>
                 <?= csrf_field() ?>
                 <div class="mb-3">
                     <label class="form-label" for="full_name">Họ và tên</label>
-                    <input class="form-control<?= has_error('full_name') ?>" id="full_name" name="full_name" value="<?= old('full_name') ?>" placeholder="VD: Nguyễn Văn A" autocomplete="name" maxlength="100" required autofocus>
+                    <input class="form-control<?= has_error('full_name') ?>" id="full_name" data-rules="required|max:100|name" data-label="Họ tên" name="full_name" value="<?= old('full_name') ?>" placeholder="VD: Nguyễn Văn A" autocomplete="name" maxlength="100" required autofocus>
                     <?= error_for('full_name') ?>
                 </div>
                 <div class="mb-3">
                     <label class="form-label" for="email">Địa chỉ email</label>
-                    <input class="form-control<?= has_error('email') ?>" id="email" name="email" type="email" value="<?= old('email') ?>" placeholder="name@example.com" autocomplete="email" required>
+                    <input class="form-control<?= has_error('email') ?>" id="email" data-rules="required|email|max:191" data-label="Email" name="email" type="email" value="<?= old('email') ?>" placeholder="name@example.com" autocomplete="email" required>
                     <?= error_for('email') ?>
                 </div>
                 <div class="mb-3">
                     <label class="form-label" for="password">Mật khẩu</label>
-                    <input class="form-control<?= has_error('password') ?>" id="password" name="password" type="password" placeholder="••••••••" autocomplete="new-password" minlength="8" required aria-describedby="passwordHelp">
+                    <input class="form-control<?= has_error('password') ?>" id="password" data-rules="required|min:8|password" data-label="Mật khẩu" name="password" type="password" placeholder="••••••••" autocomplete="new-password" minlength="8" required aria-describedby="passwordHelp">
                     <div id="passwordHelp" class="form-text">Ít nhất 8 ký tự, bao gồm cả chữ và số.</div>
                     <?= error_for('password') ?>
                 </div>
                 <div class="mb-4">
                     <label class="form-label" for="password_confirmation">Xác nhận lại mật khẩu</label>
-                    <input class="form-control<?= has_error('password_confirmation') ?>" id="password_confirmation" name="password_confirmation" type="password" placeholder="••••••••" autocomplete="new-password" required>
+                    <input class="form-control<?= has_error('password_confirmation') ?>" id="password_confirmation" data-rules="required|same:password" data-label="Mật khẩu nhập lại" name="password_confirmation" type="password" placeholder="••••••••" autocomplete="new-password" required>
                     <?= error_for('password_confirmation') ?>
                 </div>
                 <button class="btn btn-primary w-100 py-2" type="submit">Đăng ký tài khoản</button>

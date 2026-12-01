@@ -227,6 +227,7 @@ $noindex = true;
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" defer></script>
 <?php endif; ?>
 <script src="<?= asset('js/app.js') ?>" defer></script>
+<script src="<?= asset('js/form-validate.js') ?>" defer></script>
 <script src="<?= asset('js/chat-badge.js') ?>" defer></script>
 <script src="<?= asset('js/motion.js') ?>" defer></script>
 <script src="<?= asset('js/lumi.js') ?>" defer></script>

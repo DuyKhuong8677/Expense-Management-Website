@@ -78,7 +78,7 @@ class AuthController extends Controller
     public function register(): void
     {
         $v = Validator::make($_POST, [
-            'full_name'             => 'required|max:100',
+            'full_name'             => 'required|max:100|name',
             'email'                 => 'required|email|max:191',
             'password'              => 'required|min:8|password',
             'password_confirmation' => 'required|same:password',

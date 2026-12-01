@@ -20,6 +20,11 @@
 <meta name="theme-color" content="#151E1A">
 <meta name="csrf-token" content="<?= e(App\Core\Csrf::token()) ?>">
 <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
+<?php if (!empty($heroPreload)): ?>
+<!-- Ảnh nền trang chủ là phần tử lớn nhất (LCP): báo trình duyệt tải ngay, không đợi đọc xong CSS -->
+<link rel="preload" as="image" type="image/webp" href="<?= url('assets/img/home-bg.webp') ?>" media="(min-width: 576px)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="<?= url('assets/img/home-bg-900.webp') ?>" media="(max-width: 575.98px)" fetchpriority="high">
+<?php endif; ?>
 
 <!-- Ngăn chặn hiện tượng nhấp nháy giao diện (FOUC) khi tải trang -->
 <script>
@@ -42,6 +47,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">

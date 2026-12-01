@@ -10,6 +10,8 @@ Người dùng ghi thu chi hằng ngày, quản lý nhiều ví, đặt ngân s�
 ## 1. Cài đặt trên máy (làm một lần)
 
 > **Thành viên mới:** đọc [docs/HUONG-DAN-CHAY.md](docs/HUONG-DAN-CHAY.md), có hướng dẫn từng bước từ cài XAMPP, Git tới cách sửa lỗi thường gặp.
+>
+> **Đưa lên mạng:** [docs/HUONG-DAN-HOSTING.md](docs/HUONG-DAN-HOSTING.md) (InfinityFree, HTTPS, nhập `database/lumi.sql`, mở đăng nhập Google cho mọi người).
 
 ### Bước 1 — Tải code
 

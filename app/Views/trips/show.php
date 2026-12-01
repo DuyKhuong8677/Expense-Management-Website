@@ -224,7 +224,7 @@ $others = array_values(array_filter($joined, fn ($m) => (int)$m['user_id'] !== $
                     <?php if ($others): ?>
                         <hr>
                         <h3 class="h4 mb-2">Ghi trả tiền</h3>
-                        <form method="post" action="<?= url('chuyen-di/' . (int)$trip['id'] . '/tra-tien') ?>" novalidate>
+                        <form method="post" action="<?= url('chuyen-di/' . (int)$trip['id'] . '/tra-tien') ?>" novalidate data-validate>
                             <?= csrf_field() ?>
                             <?php $dirOld = $oldForm === 'repayment' ? (string)($_SESSION['old']['huong'] ?? 'tra') : 'tra'; ?>
                             <div class="row g-2">
@@ -248,12 +248,12 @@ $others = array_values(array_filter($joined, fn ($m) => (int)$m['user_id'] !== $
                                 </div>
                                 <div class="col-sm-4">
                                     <label class="form-label small" for="repAmount">Số tiền (₫)</label>
-                                    <input class="form-control js-money<?= $bad('repayment', 'amount') ?>" id="repAmount" name="amount" inputmode="numeric" autocomplete="off" value="<?= $val('repayment', 'amount') ?>" placeholder="0" required>
+                                    <input class="form-control js-money<?= $bad('repayment', 'amount') ?>" id="repAmount" data-rules="required|money" data-label="Số tiền" name="amount" inputmode="numeric" autocomplete="off" value="<?= $val('repayment', 'amount') ?>" placeholder="0" required>
                                     <?= $err('repayment', 'amount') ?>
                                 </div>
                                 <div class="col-12">
                                     <label class="form-label small" for="repNote">Ghi chú <span class="text-muted fw-normal">(không bắt buộc)</span></label>
-                                    <input class="form-control<?= $bad('repayment', 'note') ?>" id="repNote" name="note" maxlength="150" value="<?= $val('repayment', 'note') ?>" placeholder="VD: Chuyển khoản Momo">
+                                    <input class="form-control<?= $bad('repayment', 'note') ?>" id="repNote" data-rules="max:150" data-label="Ghi chú" name="note" maxlength="150" value="<?= $val('repayment', 'note') ?>" placeholder="VD: Chuyển khoản Momo">
                                     <?= $err('repayment', 'note') ?>
                                 </div>
                             </div>
@@ -377,7 +377,7 @@ $others = array_values(array_filter($joined, fn ($m) => (int)$m['user_id'] !== $
 
                 <?php if ($open): ?>
                     <hr>
-                    <form method="post" action="<?= url('chuyen-di/' . (int)$trip['id'] . '/thanh-vien') ?>" novalidate>
+                    <form method="post" action="<?= url('chuyen-di/' . (int)$trip['id'] . '/thanh-vien') ?>" novalidate data-validate>
                         <?= csrf_field() ?>
                         <h3 class="h4 mb-2">Thêm người</h3>
                         <?php if ($addable): ?>
@@ -395,7 +395,7 @@ $others = array_values(array_filter($joined, fn ($m) => (int)$m['user_id'] !== $
                         <?php endif; ?>
                         <div class="mb-3">
                             <label class="form-label small" for="memberEmail">Nhập email (người chưa là bạn phải đồng ý ở Thông báo)</label>
-                            <input class="form-control<?= $bad('member', 'email') ?>" id="memberEmail" name="email" type="email" maxlength="191" value="<?= $val('member', 'email') ?>" placeholder="ban@example.com">
+                            <input class="form-control<?= $bad('member', 'email') ?>" id="memberEmail" data-rules="email|max:191" data-label="Email" name="email" type="email" maxlength="191" value="<?= $val('member', 'email') ?>" placeholder="ban@example.com">
                             <?= $err('member', 'email') ?>
                         </div>
                         <button class="btn btn-outline-primary w-100" type="submit"><i class="ph ph-user-plus" aria-hidden="true"></i> <span>Thêm vào chuyến</span></button>
@@ -409,21 +409,21 @@ $others = array_values(array_filter($joined, fn ($m) => (int)$m['user_id'] !== $
             <div class="card">
                 <div class="card-body">
                     <h2 class="h3 mb-3">Ghi khoản chi</h2>
-                    <form method="post" action="<?= url('chuyen-di/' . (int)$trip['id'] . '/khoan-chi') ?>" id="expenseForm" novalidate>
+                    <form method="post" action="<?= url('chuyen-di/' . (int)$trip['id'] . '/khoan-chi') ?>" id="expenseForm" novalidate data-validate>
                         <?= csrf_field() ?>
                         <div class="mb-3">
                             <label class="form-label" for="expNote">Nội dung</label>
-                            <input class="form-control<?= $bad('expense', 'note') ?>" id="expNote" name="note" maxlength="150" value="<?= $val('expense', 'note') ?>" placeholder="VD: Ăn tối, thuê xe" required>
+                            <input class="form-control<?= $bad('expense', 'note') ?>" id="expNote" data-rules="required|max:150" data-label="Nội dung" name="note" maxlength="150" value="<?= $val('expense', 'note') ?>" placeholder="VD: Ăn tối, thuê xe" required>
                             <?= $err('expense', 'note') ?>
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="expAmount">Số tiền (₫)</label>
-                            <input class="form-control js-money<?= $bad('expense', 'amount') ?>" id="expAmount" name="amount" inputmode="numeric" autocomplete="off" value="<?= $val('expense', 'amount') ?>" placeholder="0" required>
+                            <input class="form-control js-money<?= $bad('expense', 'amount') ?>" id="expAmount" data-rules="required|money" data-label="Số tiền" name="amount" inputmode="numeric" autocomplete="off" value="<?= $val('expense', 'amount') ?>" placeholder="0" required>
                             <?= $err('expense', 'amount') ?>
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="expDate">Ngày</label>
-                            <input class="form-control<?= $bad('expense', 'spent_date') ?>" id="expDate" name="spent_date" type="date" max="<?= date('Y-m-d') ?>" value="<?= $val('expense', 'spent_date', date('Y-m-d')) ?>" required>
+                            <input class="form-control<?= $bad('expense', 'spent_date') ?>" id="expDate" data-rules="required|date|not_future" data-label="Ngày" name="spent_date" type="date" max="<?= date('Y-m-d') ?>" value="<?= $val('expense', 'spent_date', date('Y-m-d')) ?>" required>
                             <?= $err('expense', 'spent_date') ?>
                         </div>
                         <div class="mb-3">
@@ -467,7 +467,7 @@ $others = array_values(array_filter($joined, fn ($m) => (int)$m['user_id'] !== $
             <div class="card">
                 <div class="card-body">
                     <h2 class="h3 mb-3">Ghi góp quỹ</h2>
-                    <form method="post" action="<?= url('chuyen-di/' . (int)$trip['id'] . '/gop-quy') ?>" novalidate>
+                    <form method="post" action="<?= url('chuyen-di/' . (int)$trip['id'] . '/gop-quy') ?>" novalidate data-validate>
                         <?= csrf_field() ?>
                         <div class="mb-3">
                             <label class="form-label" for="conUser">Người góp</label>
@@ -481,12 +481,12 @@ $others = array_values(array_filter($joined, fn ($m) => (int)$m['user_id'] !== $
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="conAmount">Số tiền (₫)</label>
-                            <input class="form-control js-money<?= $bad('contribution', 'amount') ?>" id="conAmount" name="amount" inputmode="numeric" autocomplete="off" value="<?= $val('contribution', 'amount') ?>" placeholder="0" required>
+                            <input class="form-control js-money<?= $bad('contribution', 'amount') ?>" id="conAmount" data-rules="required|money" data-label="Số tiền" name="amount" inputmode="numeric" autocomplete="off" value="<?= $val('contribution', 'amount') ?>" placeholder="0" required>
                             <?= $err('contribution', 'amount') ?>
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="conNote">Ghi chú <span class="text-muted fw-normal">(không bắt buộc)</span></label>
-                            <input class="form-control<?= $bad('contribution', 'note') ?>" id="conNote" name="note" maxlength="150" value="<?= $val('contribution', 'note') ?>">
+                            <input class="form-control<?= $bad('contribution', 'note') ?>" id="conNote" data-rules="max:150" data-label="Ghi chú" name="note" maxlength="150" value="<?= $val('contribution', 'note') ?>">
                             <?= $err('contribution', 'note') ?>
                         </div>
                         <button class="btn btn-primary w-100" type="submit"><i class="ph ph-piggy-bank" aria-hidden="true"></i> <span>Ghi góp quỹ</span></button>
