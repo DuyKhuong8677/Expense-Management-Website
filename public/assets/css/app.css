@@ -2538,3 +2538,11 @@ body.modal-open .app-content {
         transform: none !important;
     }
 }
+
+/* Nhãn nhỏ (badge) màu chủ đạo: Bootstrap mặc định dùng xanh #0d6efd trên nền #cfe2ff,
+   Lighthouse báo thiếu độ tương phản (< 4.5:1) → dùng màu xanh đậm của Lumi trên nền nhạt của nó */
+.badge.bg-primary-subtle.text-primary {
+    background-color: var(--c-primary-tint) !important;
+    color: var(--c-primary-hover) !important; /* #166A4C trên #E1F4EA ≈ 5,9:1 */
+    border-color: var(--c-primary-tint) !important;
+}
