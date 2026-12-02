@@ -9,16 +9,16 @@
                 <p class="text-muted small">Chào mừng bạn quay lại với Lumi</p>
             </div>
 
-            <form method="post" action="<?= url('dang-nhap') ?>" novalidate>
+            <form method="post" action="<?= url('dang-nhap') ?>" novalidate data-validate>
                 <?= csrf_field() ?>
                 <div class="mb-3">
                     <label class="form-label" for="email">Địa chỉ email</label>
-                    <input class="form-control<?= has_error('email') ?>" id="email" name="email" type="email" value="<?= old('email') ?>" placeholder="name@example.com" autocomplete="email" required autofocus>
+                    <input class="form-control<?= has_error('email') ?>" id="email" data-rules="required|email" data-label="Email" name="email" type="email" value="<?= old('email') ?>" placeholder="name@example.com" autocomplete="email" required autofocus>
                     <?= error_for('email') ?>
                 </div>
                 <div class="mb-4">
                     <label class="form-label" for="password">Mật khẩu</label>
-                    <input class="form-control<?= has_error('password') ?>" id="password" name="password" type="password" placeholder="••••••••" autocomplete="current-password" required>
+                    <input class="form-control<?= has_error('password') ?>" id="password" data-rules="required" data-label="Mật khẩu" name="password" type="password" placeholder="••••••••" autocomplete="current-password" required>
                     <?= error_for('password') ?>
                 </div>
                 <button class="btn btn-primary w-100 py-2" type="submit">Đăng nhập</button>

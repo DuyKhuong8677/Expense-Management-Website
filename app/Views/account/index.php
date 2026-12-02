@@ -16,7 +16,7 @@ $pwInvalid = fn ($k) => $oldForm === 'password' ? has_error($k) : '';
             <div class="card-body p-4">
                 <h2 class="h3 mb-1">Hồ sơ</h2>
                 <p class="text-muted small mb-4">Tham gia từ <?= e(vn_date($profile['created_at'])) ?></p>
-                <form method="post" action="<?= url('tai-khoan') ?>" enctype="multipart/form-data" novalidate>
+                <form method="post" action="<?= url('tai-khoan') ?>" enctype="multipart/form-data" novalidate data-validate>
                     <?= csrf_field() ?>
                     <div class="d-flex align-items-center gap-3 mb-4">
                         <span class="avatar avatar-lg"><?= avatar_inner($profile) ?></span>
@@ -35,7 +35,7 @@ $pwInvalid = fn ($k) => $oldForm === 'password' ? has_error($k) : '';
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="full_name">Họ và tên</label>
-                        <input class="form-control<?= $profileInvalid('full_name') ?>" id="full_name" name="full_name" maxlength="100" value="<?= $profileOld('full_name', $profile['full_name']) ?>" required>
+                        <input class="form-control<?= $profileInvalid('full_name') ?>" id="full_name" data-rules="required|max:100|name" data-label="Họ tên" name="full_name" maxlength="100" value="<?= $profileOld('full_name', $profile['full_name']) ?>" required>
                         <?= $profileErr('full_name') ?>
                     </div>
                     <div class="mb-4">
@@ -53,12 +53,12 @@ $pwInvalid = fn ($k) => $oldForm === 'password' ? has_error($k) : '';
         <div class="card">
             <div class="card-body p-4">
                 <h2 class="h3 mb-3"><?= $hasPassword ? "Đổi mật khẩu" : "Đặt mật khẩu" ?></h2>
-                <form method="post" action="<?= url('tai-khoan/mat-khau') ?>" novalidate>
+                <form method="post" action="<?= url('tai-khoan/mat-khau') ?>" novalidate data-validate>
                     <?= csrf_field() ?>
                     <?php if ($hasPassword): ?>
                         <div class="mb-3">
                             <label class="form-label" for="current_password">Mật khẩu hiện tại</label>
-                            <input class="form-control<?= $pwInvalid('current_password') ?>" type="password" id="current_password" name="current_password" autocomplete="current-password" required>
+                            <input class="form-control<?= $pwInvalid('current_password') ?>" type="password" id="current_password" data-rules="required" data-label="Mật khẩu hiện tại" name="current_password" autocomplete="current-password" required>
                             <?= $pwErr('current_password') ?>
                         </div>
                     <?php else: ?>
@@ -66,13 +66,13 @@ $pwInvalid = fn ($k) => $oldForm === 'password' ? has_error($k) : '';
                     <?php endif; ?>
                     <div class="mb-3">
                         <label class="form-label" for="new_password">Mật khẩu mới</label>
-                        <input class="form-control<?= $pwInvalid('new_password') ?>" type="password" id="new_password" name="new_password" autocomplete="new-password" minlength="8" required>
+                        <input class="form-control<?= $pwInvalid('new_password') ?>" type="password" id="new_password" data-rules="required|min:8|password" data-label="Mật khẩu mới" name="new_password" autocomplete="new-password" minlength="8" required>
                         <div class="form-text">Ít nhất 8 ký tự, có cả chữ và số.</div>
                         <?= $pwErr('new_password') ?>
                     </div>
                     <div class="mb-4">
                         <label class="form-label" for="password_confirmation">Nhập lại mật khẩu mới</label>
-                        <input class="form-control<?= $pwInvalid('password_confirmation') ?>" type="password" id="password_confirmation" name="password_confirmation" autocomplete="new-password" required>
+                        <input class="form-control<?= $pwInvalid('password_confirmation') ?>" type="password" id="password_confirmation" data-rules="required|same:new_password" data-label="Mật khẩu nhập lại" name="password_confirmation" autocomplete="new-password" required>
                         <?= $pwErr('password_confirmation') ?>
                     </div>
                     <button class="btn btn-primary px-4" type="submit"><?= $hasPassword ? 'Đổi mật khẩu' : 'Đặt mật khẩu' ?></button>

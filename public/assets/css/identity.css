@@ -195,9 +195,17 @@ h1, h2, h3, .h1, .h2, .h3, .h4,
 
 /* ---- Nền minh họa cho phần đầu trang chủ ---- */
 .hero {
+    /* PNG 1,4 MB chỉ còn cho trình duyệt cũ; trình duyệt hiện đại tải WebP 34 KB (điện thoại: bản 900px, 15 KB) */
     background: url("../img/home-bg.png") center bottom / cover no-repeat;
+    background-image: image-set(url("../img/home-bg.webp") type("image/webp"), url("../img/home-bg.png") type("image/png"));
     border-bottom: 1.5px solid var(--c-ink);
     padding-bottom: 120px;
+}
+
+@media (max-width: 575.98px) {
+    .hero {
+        background-image: image-set(url("../img/home-bg-900.webp") type("image/webp"), url("../img/home-bg.png") type("image/png"));
+    }
 }
 
 @media (min-width: 992px) {
@@ -210,7 +218,7 @@ h1, h2, h3, .h1, .h2, .h3, .h4,
 [data-bs-theme="dark"] .hero {
     background-image:
         linear-gradient(rgba(21, 30, 26, 0.82), rgba(21, 30, 26, 0.82)),
-        url("../img/home-bg.png");
+        image-set(url("../img/home-bg.webp") type("image/webp"), url("../img/home-bg.png") type("image/png"));
 }
 
 /* ---- Ảnh đại diện ---- */

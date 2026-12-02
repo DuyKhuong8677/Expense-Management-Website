@@ -198,7 +198,7 @@ $back = 'giao-dich?' . http_build_query($query + ['trang' => $result['page']]);
 <!-- Hộp thoại thêm / sửa: gửi bằng fetch (POST), máy chủ trả về JSON -->
 <div class="modal fade" id="txModal" tabindex="-1" aria-labelledby="txModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <form class="modal-content" id="txForm" novalidate>
+        <form class="modal-content" id="txForm" novalidate data-validate>
             <div class="modal-header">
                 <h2 class="modal-title h3 mb-0" id="txModalTitle">Thêm giao dịch</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
@@ -213,7 +213,7 @@ $back = 'giao-dich?' . http_build_query($query + ['trang' => $result['page']]);
                 </div>
                 <div class="mb-3">
                     <label class="form-label" for="txAmount">Số tiền (₫)</label>
-                    <input class="form-control form-control-lg js-money fw-bold" id="txAmount" name="amount" inputmode="numeric" autocomplete="off" placeholder="0" required>
+                    <input class="form-control form-control-lg js-money fw-bold" id="txAmount" data-rules="required|money" data-label="Số tiền" name="amount" inputmode="numeric" autocomplete="off" placeholder="0" required>
                     <div class="invalid-feedback" data-error-for="amount"></div>
                 </div>
                 <div class="mb-3">
@@ -237,13 +237,13 @@ $back = 'giao-dich?' . http_build_query($query + ['trang' => $result['page']]);
                     </div>
                     <div class="col-6">
                         <label class="form-label" for="txDate">Ngày</label>
-                        <input class="form-control" type="date" id="txDate" name="trans_date" required>
+                        <input class="form-control" type="date" id="txDate" data-rules="required|date|not_future" data-label="Ngày" name="trans_date" required>
                         <div class="invalid-feedback" data-error-for="trans_date"></div>
                     </div>
                 </div>
                 <div>
                     <label class="form-label" for="txNote">Ghi chú</label>
-                    <input class="form-control" id="txNote" name="note" maxlength="255" placeholder="VD: cơm trưa với bạn">
+                    <input class="form-control" id="txNote" data-rules="max:255" data-label="Ghi chú" name="note" maxlength="255" placeholder="VD: cơm trưa với bạn">
                     <div class="invalid-feedback" data-error-for="note"></div>
                 </div>
                 <div class="alert alert-danger mt-3 mb-0 d-none" id="txFormError" role="alert"></div>

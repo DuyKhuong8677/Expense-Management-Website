@@ -86,6 +86,18 @@ C:\xampp\php\php.exe database/demo_seed.php
 `migrate.php` tạo CSDL `expense_management`, 18 bảng, danh mục mặc định và tài khoản admin.
 `demo_seed.php` tạo một tài khoản có sẵn ví, giao dịch, ngân sách, cùng 4 bạn demo và 2 chuyến đi nhóm, 2 cuộc trò chuyện để thử cho nhanh. Chạy lại lệnh này lúc nào cũng được, nó sẽ xóa và tạo lại toàn bộ các tài khoản demo.
 
+**Cách 2: nhập file `database/lumi.sql` bằng phpMyAdmin** (không cần dòng lệnh, cũng là cách dùng trên hosting):
+1. Mở http://localhost/phpmyadmin, bấm **New** ở cột trái, đặt tên `expense_management`, chọn `utf8mb4_unicode_ci`, bấm **Create**.
+2. Chọn CSDL vừa tạo ở cột trái → tab **Import** → **Choose File** → chọn `database/lumi.sql` → bấm **Import** ở cuối trang.
+
+File `lumi.sql` gồm đủ 18 bảng (và bảng `migrations`) kèm dữ liệu demo. Khi CSDL thay đổi, xuất lại bằng:
+
+```bat
+C:\xampp\php\php.exe database/export_sql.php --fresh
+```
+
+(`--fresh` tạo lại CSDL sạch và dữ liệu demo trước khi xuất; bỏ `--fresh` để xuất đúng dữ liệu đang có.)
+
 ---
 
 ## 6. Mở website

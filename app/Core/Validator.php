@@ -67,6 +67,8 @@ class Validator
             'in'         => in_array((string)$value, explode(',', (string)$arg), true) ? null : "$label không hợp lệ.",
             'same'       => $value === ($this->data[$arg] ?? null) ? null : "$label không khớp.",
             'password'   => preg_match('/[A-Za-z]/', $value) && preg_match('/\d/', $value) ? null : "$label phải có cả chữ và số.",
+            // Họ tên: mỗi từ viết hoa chữ đầu, chỉ gồm chữ cái (kể cả chữ có dấu tiếng Việt)
+            'name'       => self::isName($value) ? null : "$label phải viết hoa chữ cái đầu mỗi từ và chỉ gồm chữ cái.",
             default      => throw new \InvalidArgumentException("Luật kiểm tra không tồn tại: $rule"),
         };
 
@@ -85,6 +87,16 @@ class Validator
     {
         $digits = str_replace(['.', ',', ' '], '', (string)$value);
         return ctype_digit($digits) && (int)$digits >= 1 && (int)$digits <= 10_000_000_000;
+    }
+
+    /**
+     * \p{Lu} = chữ in hoa, \p{Ll} = chữ thường, \p{M} = dấu thanh gõ tách rời; cờ u để hiểu chữ tiếng Việt.
+     * Gộp nhiều khoảng trắng thành một trước khi kiểm tra. Cùng regex với form-validate.js.
+     */
+    private static function isName($value): bool
+    {
+        $value = preg_replace('/\s+/u', ' ', (string)$value);
+        return preg_match('/^\p{Lu}\p{M}*(\p{Ll}\p{M}*)*( \p{Lu}\p{M}*(\p{Ll}\p{M}*)*)*$/u', $value) === 1;
     }
 
     private static function isDate($value): bool

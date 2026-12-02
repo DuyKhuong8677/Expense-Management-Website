@@ -20,6 +20,7 @@ class HomeController extends Controller
         $this->view('home/index', [
             'pageTitle'       => 'Lumi: soi rõ từng khoản chi',
             'metaDescription' => 'Ghi chép thu chi hằng ngày, đặt ngân sách theo tháng và xem biểu đồ chi tiêu. Miễn phí, dùng tốt trên điện thoại.',
+            'heroPreload'     => true, // tải trước ảnh nền phần đầu trang (phần tử LCP)
         ], 'public');
     }
 
@@ -42,7 +43,7 @@ class HomeController extends Controller
     public function sendContact(): void
     {
         $v = Validator::make($_POST, [
-            'name'    => 'required|max:100',
+            'name'    => 'required|max:100|name',
             'email'   => 'required|email|max:191',
             'rating'  => 'in:1,2,3,4,5',
             'content' => 'required|min:10|max:2000',
