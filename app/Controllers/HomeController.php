@@ -32,6 +32,14 @@ class HomeController extends Controller
         ], 'public');
     }
 
+    public function privacy(): void
+    {
+        $this->view('home/privacy', [
+            'pageTitle'       => 'Chính sách bảo mật',
+            'metaDescription' => 'Lumi thu thập những thông tin gì, dùng vào việc gì và bảo vệ ra sao.',
+        ], 'public');
+    }
+
     public function contact(): void
     {
         $this->view('home/contact', [
@@ -84,7 +92,7 @@ class HomeController extends Controller
         header('Content-Type: application/xml; charset=utf-8');
         echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
         echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-        foreach (['' => '1.0', 'huong-dan' => '0.8', 'lien-he' => '0.5', 'dang-ky' => '0.6', 'dang-nhap' => '0.4'] as $path => $priority) {
+        foreach (['' => '1.0', 'huong-dan' => '0.8', 'lien-he' => '0.5', 'chinh-sach-bao-mat' => '0.3', 'dang-ky' => '0.6', 'dang-nhap' => '0.4'] as $path => $priority) {
             echo '  <url><loc>' . e(absolute_url($path)) . '</loc><priority>' . $priority . '</priority></url>' . "\n";
         }
         echo '</urlset>' . "\n";

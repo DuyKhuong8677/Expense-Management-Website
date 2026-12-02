@@ -25,6 +25,7 @@ use App\Controllers\WalletController;
 // ---- Trang công khai (TV6) ----
 $router->get('/', [HomeController::class, 'index']);
 $router->get('/huong-dan', [HomeController::class, 'guide']);
+$router->get('/chinh-sach-bao-mat', [HomeController::class, 'privacy']);
 $router->get('/lien-he', [HomeController::class, 'contact']);
 $router->post('/lien-he', [HomeController::class, 'sendContact']);
 $router->get('/robots.txt', [HomeController::class, 'robots']);

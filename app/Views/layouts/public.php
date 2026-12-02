@@ -52,6 +52,8 @@ $loggedIn = Auth::check();
             <a href="<?= url('huong-dan') ?>" class="text-muted">Hướng dẫn</a>
             <span class="text-muted opacity-50">·</span>
             <a href="<?= url('lien-he') ?>" class="text-muted">Liên hệ, góp ý</a>
+            <span class="text-muted opacity-50">·</span>
+            <a href="<?= url('chinh-sach-bao-mat') ?>" class="text-muted">Bảo mật</a>
         </div>
     </div>
 </footer>
